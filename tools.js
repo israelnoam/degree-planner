@@ -25,10 +25,18 @@ const TOOL_LINKS = [
   ['sport', 'campus', 'מרכז הספורט', 'מנוי, חוגים ושעות פתיחה', 'https://www.sport-tc.com/', '🏋️', '#ea580c'],
   ['asat', 'campus', 'אגודת הסטודנטים', 'זכויות סטודנטים, מלגות ואירועים', 'https://www.asat.org.il/', '🤝', '#db2777'],
 
+  ['desmos', 'calc', 'Desmos', 'מחשבון גרפי: שרטוט פונקציות, סליידרים ונקודות', 'https://www.desmos.com/calculator', '📈', '#2f7d32'],
+  ['desmos3d', 'calc', 'Desmos 3D', 'שרטוט משטחים, עקומות ווקטורים במרחב', 'https://www.desmos.com/3d', '🧊', '#2f7d32'],
+  ['video-compressor', 'calc', 'מכווץ וידאו', 'הקטנת קבצי וידאו בדפדפן, בלי העלאה לשרת', 'https://openreplay.com/tools/video-compressor/', '🗜️', '#6d28d9'],
+
+  ['studies', 'learn', 'Studies', 'שיעורים ותרגול בקורסי הנדסה ומתמטיקה', 'https://studies.co.il/', '🎓', '#0ea5e9'],
+  ['gool', 'learn', 'GOOL · הנדסת מכונות', 'קורסים מוקלטים לקורסי הנדסת מכונות בטכניון', 'https://www.gool.co.il/%D7%94%D7%98%D7%9B%D7%A0%D7%99%D7%95%D7%9F/%D7%94%D7%A0%D7%93%D7%A1%D7%AA-%D7%9E%D7%9B%D7%95%D7%A0%D7%95%D7%AA', '🎯', '#e11d48'],
+  ['heshbonia', 'learn', 'חשבוניה', 'שיעורים ופתרונות בחדו״א ובמתמטיקה', 'https://heshbonia.com/28151-2/', '➗', '#f59e0b'],
+
   ['atidim-career', 'career', 'קריירה · עתידים', 'הפלטפורמה של רכזת הקריירה: מדריך, דגשים לקו״ח וראיונות', 'https://careeratidim2.netlify.app', '🚀', '#0284c7'],
   ['gitready', 'career', 'GitReady', 'סידור הפרויקטים שלך ב-GitHub לתיק עבודות', 'https://gitready-alpha.vercel.app/', '🐙', '#24292f'],
 ];
-const TOOL_GROUPS = { pinned: '📌 מוצמדים', study: '📖 לימודים', admin: '🧾 מנהלה וציונים', campus: '🏫 קמפוס ושירותים', career: '💼 קריירה', mine: '⭐ הקישורים שלי' };
+const TOOL_GROUPS = { pinned: '📌 מוצמדים', study: '📖 לימודים', learn: '🎓 שיעורים ועזרה בלימודים', calc: '🧮 מחשבונים וכלי עזר', admin: '🧾 מנהלה וציונים', campus: '🏫 קמפוס ושירותים', career: '💼 קריירה', mine: '⭐ הקישורים שלי' };
 
 let toolsQuery = '';
 let toolsShowHidden = false;
@@ -143,7 +151,7 @@ function renderTools(root) {
       ${active.length ? `<div class="tl-courses">${active.map(courseToolsRow).join('')}</div>`
         : `<p class="muted">${toolsQuery ? 'אין קורס בלימוד שמתאים לחיפוש.' : 'סמן קורסים כ"בלימוד" במפת הקורסים, והקישורים שלהם (Moodle, Panopto, CheeseFork, פנגייה) יופיעו כאן.'}</p>`}
 
-      ${['study', 'admin', 'campus', 'career', 'mine'].map(g => section(g, byGroup(g))).join('')}
+      ${['study', 'learn', 'calc', 'admin', 'campus', 'career', 'mine'].map(g => section(g, byGroup(g))).join('')}
       ${!links.length ? '<p class="muted">לא נמצאו אתרים שמתאימים לחיפוש.</p>' : ''}
     </section>`;
 
