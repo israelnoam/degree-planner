@@ -143,9 +143,6 @@ function renderTools(root) {
       ${active.length ? `<div class="tl-courses">${active.map(courseToolsRow).join('')}</div>`
         : `<p class="muted">${toolsQuery ? 'אין קורס בלימוד שמתאים לחיפוש.' : 'סמן קורסים כ"בלימוד" במפת הקורסים, והקישורים שלהם (Moodle, Panopto, CheeseFork, פנגייה) יופיעו כאן.'}</p>`}
 
-      <h3 class="tl-group">📓 מחברות Notability</h3>
-      ${nbSectionHtml()}
-
       ${['study', 'admin', 'campus', 'career', 'mine'].map(g => section(g, byGroup(g))).join('')}
       ${!links.length ? '<p class="muted">לא נמצאו אתרים שמתאימים לחיפוש.</p>' : ''}
     </section>`;
@@ -178,7 +175,7 @@ function renderTools(root) {
     renderTools.outside = true;
     document.addEventListener('click', e => { if (!e.target.closest('.tl-menu')) $$('.tl-menu[open]').forEach(d => { d.open = false; }); });
   }
-  bindNbSection(root);
+  bindNbSection(root); // the course rows' "📓 מחברות" buttons, and keeping the notebook list fresh
   bindCdrive(root);
   $$('[data-opensheet]', root).forEach(b => b.onclick = () => { fsOpenId = b.dataset.opensheet; go('formula'); });
   $$('[data-newsheet]', root).forEach(b => b.onclick = () => { go('formula'); fsNewSheet(b.dataset.newsheet); });
