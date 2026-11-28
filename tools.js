@@ -222,6 +222,7 @@ function courseToolsRow(c) {
   const pg = Pangea.course(c.code);
   const sheet = Store.list('sheet').find(s => s.course === c.code);
   const nbCount = NB.countFor(c.code);
+  const nbSug = nbSuggestedFor(c.code).length;
   const a = (label, url, extra = '') => `<a class="btn small" href="${esc(url)}" target="_blank" rel="noopener" ${extra}>${label}</a>`;
   // Panopto: the first time, ask for the course's folder; from then on open it directly
   // (right-click changes it).
@@ -231,6 +232,7 @@ function courseToolsRow(c) {
   const materials = [
     cdriveButtons(c),
     nbCount ? `<button type="button" class="btn small" data-nbopen="${esc(c.code)}">📓 מחברות (${nbCount})</button>` : '',
+    `<button type="button" class="btn small ${nbSug ? 'primary' : ''}" data-nblink="${esc(c.code)}" title="בחירת תיקיות ה-Notability של הקורס">🔗 שיוך מחברות${nbSug ? ` (${nbSug} מוצעות)` : ''}</button>`,
     pg ? a('💧 פנגייה', pg.root, `title="${pg.pages.length} דפי סיכום"`) : '',
     pg ? `<button type="button" class="btn small" data-pzip="${esc(c.code)}" title="מוריד את כל ${pg.pages.length} הדפים של הקורס, כל דף כ-PDF, בקובץ ZIP אחד">⬇️ ZIP פנגייה (${pg.pages.length})</button>` : '',
     !pg && !Pangea.index ? '<span class="muted small">💧 בודק בפנגייה…</span>' : '',
@@ -243,7 +245,7 @@ function courseToolsRow(c) {
       ${a('🧀 CheeseFork', `https://cheesefork.cf/course/${c.code}`)}
       <button type="button" class="btn small" data-syllabus="${esc(c.code)}" title="פותח את קובץ הסילבוס של הקורס (שהעלית, או מתיקיית הדרייב). קליק ימני: העלאה / החלפה">📖 סילבוס</button>
       <details class="tl-menu" data-menu="${esc(c.code)}" ${toolsMenuOpen === c.code ? 'open' : ''}>
-        <summary class="btn small">📚 חומרי לימוד ▾</summary>
+        <summary class="btn small">📚 חומרי לימוד${nbSug ? ' <span class="nb-sug" title="יש תיקיות Notability מוצעות לשיוך">חדש</span>' : ''} ▾</summary>
         <div class="tl-menu-list">${materials.join('')}</div>
       </details>
       ${sheet ? `<button type="button" class="btn small" data-opensheet="${esc(sheet.id)}">📐 הנוסחאון</button>`

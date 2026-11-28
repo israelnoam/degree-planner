@@ -303,6 +303,7 @@ function bindNbSection(root) {
     render();
   });
   $$('[data-nbopen]', root).forEach(b => b.onclick = () => nbCourseDialog(b.dataset.nbopen));
+  $$('[data-nblink]', root).forEach(b => b.onclick = () => nbCourseLinkDialog(b.dataset.nblink));
   NB.refreshIfStale(() => { if (currentView === 'tools') render(); });
 }
 
@@ -333,6 +334,50 @@ function nbMapDialog() {
   (action, fd) => {
     if (action !== 'save') return;
     for (const f of folders) Store.put('nbmap', f.id, { course: String(fd.get(f.id) || ''), name: f.name });
+    toast('השיוך נשמר');
+    render();
+  });
+}
+
+// Notability folders that look like this course and aren't linked yet (by name).
+function nbSuggestedFor(code) {
+  if (!NB.loadCache()) return [];
+  return NB.courseFolders().filter(f => !Store.get('nbmap', f.id) && nbSuggest(f.name) === code);
+}
+
+// ---------- link Notability folders to one course (from its row in Tools) ----------
+function nbCourseLinkDialog(code) {
+  if (!Sync.connected) return connectGoogle();
+  if (!NB.canRead()) return Sync.authorize();
+  if (!NB.loadCache()) { toast(NB.error ? 'לא הצלחתי לקרוא את תיקיית Notability' : 'טוען את המחברות מהדרייב… נסה שוב עוד רגע'); return; }
+  const folders = NB.courseFolders();
+  if (!folders.length) { toast('לא מצאתי בדרייב תיקייה בשם Notability (ב-Notability: הגדרות ← Auto-Backup ← Google Drive)'); return; }
+  const groups = {};
+  for (const f of folders) (groups[f.group] ||= []).push(f);
+  // This course's folders and suggestions first, then free ones, then those of other courses.
+  const rank = f => { const m = Store.get('nbmap', f.id); return m?.course === code ? 0 : !m && nbSuggest(f.name) === code ? 1 : !m?.course ? 2 : 3; };
+  openModal(`
+    <h2>🔗 מחברות של ${esc(courseLabel(code))}</h2>
+    <p class="muted">סמן את תיקיות ה-Notability של הקורס. <span class="nb-sug">מוצע</span> = מתאים לפי השם. השיוך נשמר לפי התיקייה, כך ששינוי שם ב-Notability לא שובר אותו.</p>
+    <div class="nb-map">
+      ${Object.entries(groups).map(([g, list]) => `${g ? `<h4>${esc(g)}</h4>` : ''}${list.sort((a, b) => rank(a) - rank(b)).map(f => {
+        const m = Store.get('nbmap', f.id);
+        const mine = m?.course === code, sug = !m && nbSuggest(f.name) === code;
+        const other = m?.course && !mine ? m.course : '';
+        return `<label class="check nb-map-row"><span><input type="checkbox" name="link" value="${esc(f.id)}" ${mine || sug ? 'checked' : ''}>
+          📁 ${esc(f.name)} <small class="muted">${NB.filesUnder(f.id).length}</small>${sug ? ' <span class="nb-sug">מוצע</span>' : ''}</span>
+          ${other ? `<small class="muted">משויך ל: ${esc(courseLabel(other))}</small>` : ''}</label>`;
+      }).join('')}`).join('')}
+    </div>
+    <div class="actions"><button class="btn" value="cancel" formnovalidate>ביטול</button><button class="btn primary" value="save">שמור</button></div>`,
+  (action, fd) => {
+    if (action !== 'save') return;
+    const picked = new Set(fd.getAll('link'));
+    for (const f of folders) {
+      const m = Store.get('nbmap', f.id);
+      if (picked.has(f.id)) Store.put('nbmap', f.id, { course: code, name: f.name });
+      else if (m?.course === code) Store.put('nbmap', f.id, { course: '', name: f.name });
+    }
     toast('השיוך נשמר');
     render();
   });
