@@ -265,3 +265,31 @@ dialog.wide { width: min(980px, 96vw); max-width: 96vw; }
 .fs-act-list li.bad { border-color: var(--red); }
 .fs-act-list small { color: var(--muted); }
 @media (max-width: 900px) { .fs-list-wrap { grid-template-columns: 1fr; } .fs-activity { position: static; } }
+
+/* 💡 course discovery (discover.js) */
+.disc-dlg { width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 40px); overflow-y: auto; padding: 20px 22px; }
+.disc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.disc-kicker { font-size: .8rem; font-weight: 700; color: var(--accent); letter-spacing: .02em; }
+.disc-title { margin: 2px 0 6px; font-size: 1.45rem; line-height: 1.25; }
+.disc-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.disc-tag { font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); }
+.disc-tag.elec { color: var(--purple); border-color: var(--purple); }
+.disc-tag.mand { color: var(--blue); border-color: var(--blue); }
+.disc-tag.out { color: var(--green); border-color: var(--green); }
+.disc-hook { font-size: 1.12rem; font-weight: 700; margin: 6px 0 8px; line-height: 1.4; }
+.disc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.disc-why { background: var(--accent-soft); border-inline-start: 3px solid var(--accent); padding: 8px 12px; border-radius: 8px; margin: 10px 0; }
+.disc-status { padding: 8px 12px; border-radius: 8px; background: var(--panel-2); margin: 8px 0; }
+.disc-syl { color: var(--muted); font-size: .9rem; line-height: 1.55; white-space: pre-line; }
+.disc-more { margin: 10px 0; }
+.disc-more summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+.disc-more h4 { margin: 14px 0 4px; font-size: .95rem; }
+.disc-more p { margin: 0 0 4px; }
+.disc-list { margin: 0; padding-inline-start: 20px; }
+.disc-list li { margin: 2px 0; }
+.disc-ask { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); display: grid; gap: 8px; }
+.disc-ask .btn.on { outline: 2px solid var(--accent); }
+.disc-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.disc-foot label { margin-inline-start: auto; }
+.disc-rates { display: grid; gap: 4px; max-height: 55vh; overflow-y: auto; }
+.disc-rate { display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: var(--panel-2); border-radius: 8px; }

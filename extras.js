@@ -533,6 +533,7 @@ function openPalette() {
     { icon: '🖨️', label: 'הדפסת התוכנית', hint: 'פעולה', run: printPlan },
     { icon: '⭐', label: 'רשימת משאלות', hint: 'מעבר למסך', run: () => { plannerTab = 'wish'; go('planner'); } },
     { icon: '🤖', label: 'יועץ תואר (AI)', hint: 'שאל על התואר שלך', run: () => openAdvisor() },
+    { icon: '💡', label: 'גלה קורס', hint: 'קורס שכדאי להכיר', run: () => discShow() },
     { icon: '🧭', label: 'סיור באפליקציה', hint: 'מדריך', run: () => startTour() },
     { icon: '🚀', label: 'צעדים ראשונים', hint: 'רשימת התחלה', run: () => reopenWelcome() },
     { icon: '📚', label: 'קטלוג פקולטה', hint: 'תוכנית לימודים', run: () => openPlanPicker() },
