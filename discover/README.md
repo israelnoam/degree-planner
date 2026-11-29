@@ -5,8 +5,8 @@ Claude Code task writes a new stack of cards, so the app never calls the Anthrop
 
 ## Writing today's stack
 
-1. `node scripts/discover-next.mjs 8 > _tmp/discover-batch.json`
-   This prints the next 8 courses that have no card yet, with their syllabus, prerequisites and
+1. `node scripts/discover-next.mjs 12 > _tmp/discover-batch.json`
+   This prints the next 12 courses that have no card yet, with their syllabus, prerequisites and
    what they unlock. If `courses` is empty, there's nothing to do.
 2. Write one card per course into `_tmp/discover-new.json`, using the shape and rules below.
 3. `node scripts/discover-add.mjs _tmp/discover-new.json`
