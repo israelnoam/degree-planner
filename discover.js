@@ -8,9 +8,9 @@
 // ratings steer later picks (similar words in the name and syllabus go up or down), and
 // "not for me" never shows that course again.
 //
-// Cards are written by Claude from the CheeseFork syllabus (the API key in הגדרות AI), once per
-// course, and kept as synced 'courseCard' records, so a course is paid for once. Without a key
-// (or while Claude writes) the card shows the built-in facts.
+// Cards are written ahead of time by a daily Claude Code task (see discover/README.md) into
+// discover/cards.json, which the app fetches. No API key is used and nothing is paid per card.
+// Courses with a ready card are shown first; others show the built-in facts (syllabus, etc.).
 
 const DISC_GAP_H = 3;        // hours between automatic pop-ups
 const DISC_PER_DAY = 5;
@@ -24,7 +24,16 @@ const DISC_FACULTIES = {
 };
 const ME_FACULTIES = [34, 35, 36];
 
-let discBusy = false;
+let DISC_CARDS = null; // { code: { name, kind, at, card } } from discover/cards.json
+let discCardsLoading = null;
+function discLoadCards() {
+  if (DISC_CARDS) return Promise.resolve(DISC_CARDS);
+  return discCardsLoading ||= fetch('discover/cards.json', { cache: 'no-cache' })
+    .then(r => r.ok ? r.json() : { cards: {} }).then(db => (DISC_CARDS = db.cards || {}))
+    .catch(() => { discCardsLoading = null; return {}; });
+}
+// A ready card: the daily stack, or one written earlier with the API key (kept in sync).
+const discReady = code => DISC_CARDS?.[code]?.card || Store.get('courseCard', code)?.card || null;
 const discState = () => { try { return JSON.parse(lsGet(LS_DISC, '{}')) || {}; } catch { return {}; } };
 const discSave = s => lsSet(LS_DISC, JSON.stringify(s));
 const discRatings = () => Store.list('discRate');
@@ -36,7 +45,7 @@ function discInfo(code) {
   const mine = courseByCode(code);
   const el = ELECTIVE_BY_CODE[code];
   const cf = CF.find(code)?.course?.general || null;
-  const name = mine?.name || el?.name || cf?.['שם מקצוע'] || code;
+  const name = mine?.name || el?.name || cf?.['שם מקצוע'] || DISC_CARDS?.[code]?.name || code;
   const credits = +(mine?.credits || el?.credits || parseFloat(cf?.['נקודות']) || 0);
   let kind = 'outside', label = 'מחוץ לפקולטה';
   if (el) { kind = 'elective'; label = `בחירה · רשימה ${LISTS[el.list].short}`; }
@@ -122,14 +131,26 @@ function discCandidates() {
   return [...out, ...outside];
 }
 
+// Courses with a ready card come first: while any are left, the pick is among them.
 function discPick(exclude = '') {
-  const list = discCandidates().filter(c => c.code !== exclude);
+  let list = discCandidates().filter(c => c.code !== exclude);
+  const seen = new Set(list.map(c => c.code));
+  const recent = new Set(discState().recent || []);
+  const taken = code => { const c = courseByCode(code); return c && c.status !== 'none'; };
+  // Ready cards for courses not in the loaded CheeseFork semesters still count.
+  for (const [code, e] of Object.entries(DISC_CARDS || {})) {
+    if (seen.has(code) || code === exclude || recent.has(code) || discRating(code) || isWished(code) || taken(code)) continue;
+    if (e.kind === 'mandatory' && !courseByCode(code)) continue;
+    list.push({ code, w: e.kind === 'outside' ? 0.6 : 1, pool: e.kind });
+  }
+  const ready = list.filter(c => discReady(c.code));
+  if (ready.length) list = ready;
   if (!list.length) return null;
   const taste = discTaste();
   if (taste.liked.length || taste.disliked.length) {
     for (const c of list) {
       const i = discInfo(c.code);
-      c.w *= Math.exp(4 * discAffinity(discWords(`${i.name} ${i.name} ${i.syllabus}`), taste));
+      c.w *= Math.exp(4 * discAffinity(discWords(`${i.name} ${i.name} ${i.syllabus} ${(discReady(c.code)?.tags || []).join(' ')}`), taste));
     }
   }
   let r = Math.random() * list.reduce((a, c) => a + c.w, 0);
@@ -137,59 +158,15 @@ function discPick(exclude = '') {
   return list[list.length - 1].code;
 }
 
-// ---------- the AI card ----------
-const DISC_SCHEMA = {
-  type: 'object', additionalProperties: false,
-  required: ['hook', 'summary', 'topics', 'skills', 'industry', 'research', 'projects', 'unlocks', 'workload', 'why', 'tags'],
-  properties: {
-    hook: { type: 'string' },
-    summary: { type: 'string' },
-    topics: { type: 'array', items: { type: 'string' } },
-    skills: { type: 'array', items: { type: 'string' } },
-    industry: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['area', 'examples'], properties: { area: { type: 'string' }, examples: { type: 'string' } } } },
-    research: { type: 'string' },
-    projects: { type: 'array', items: { type: 'string' } },
-    unlocks: { type: 'string' },
-    workload: { type: 'string' },
-    why: { type: 'string' },
-    tags: { type: 'array', items: { type: 'string' } },
-  },
-};
-const DISC_SYSTEM = `You write short, vivid, accurate course-discovery cards, in Hebrew, for a Mechanical Engineering undergraduate at the Technion (Israel).
-The goal: help the student discover courses they could take, understand what is really learned in each, and see which doors it opens.
-Rules:
-- Base "what you learn" on the official syllabus given. Do not invent topics that are not there.
-- Opportunities: be concrete for Israel (sectors and well-known companies such as defense, medtech, semiconductors, energy, automotive/mobility, robotics startups), but name a company only when it really works in that field. Never invent Technion lab or professor names; describe research directions instead.
-- "unlocks": which later courses, specializations or minors this leads into, using the course list given when relevant.
-- "why": one or two sentences on why this course could matter for THIS student now (their degree status is given). Honest, not salesy; say so if it is a stretch.
-- "workload": an honest estimate of difficulty and weekly load, marked as an estimate (for example "הערכה: ..."). You have no grade data.
-- hook: one punchy sentence (max ~15 words). summary: 2-3 sentences. topics: 3-6 short items. skills: 3-5 short items. industry: 2-4 entries. projects: 2-3 ideas (final project, competition, startup, side project). tags: 3-6 short Hebrew topic words for matching (e.g. "רובוטיקה", "בקרה", "אנרגיה").
-- Natural Hebrew, short sentences. Course and company names may stay in English.`;
-
-function discPrompt(code) {
+// A personal line the card can't know when it's written: what it does for your degree right now.
+function discWhyLocal(code) {
   const i = discInfo(code);
-  const short = discShortLists();
-  const unlocks = discUnlocks(code);
-  const offered = CF.offeredIn(code).sort().map(cfKeyLabel).join(', ');
-  const done = courses().filter(isComplete).map(c => c.name).slice(0, 60).join(', ');
-  return `Course: ${i.name} (${code}), ${fmt(i.credits)} credits. Status for this student: ${i.label}.
-${i.kind === 'outside' ? 'This course is from another faculty; mention whether it could count as a general/faculty elective (list ה׳) or toward a minor / "מרחיבים אופקים" track, without promising.' : ''}
-Offered in: ${offered || 'unknown'}
-Prerequisites: ${i.prereqs ? prereqText(i.prereqs) : 'none listed'}
-Later courses that require it: ${unlocks.map(u => `${u.name} (${u.code})`).join(', ') || 'none found'}
-Syllabus (official): ${i.syllabus || '(no syllabus available; rely on the course name and say the details are general)'}
-
-Student: Mechanical Engineering, semester ${currentSemesterNumber()} of the degree.
-Courses already completed: ${done || 'none yet'}
-Elective lists still short (list: courses missing): ${Object.entries(short).map(([l, n]) => `${LISTS[l].short} ${n}`).join(', ') || 'none'}`;
-}
-
-async function discCard(code) {
-  const saved = Store.get('courseCard', code);
-  if (saved?.card) return saved.card;
-  const card = await callClaudeJson(DISC_SYSTEM, discPrompt(code), DISC_SCHEMA);
-  Store.put('courseCard', code, { code, card, at: Date.now() });
-  return card;
+  if (i.kind === 'elective') {
+    const short = discShortLists()[i.list];
+    return short ? `חסר${short > 1 ? 'ים' : ''} לך עוד ${short} קורס${short > 1 ? 'ים' : ''} מרשימה ${LISTS[i.list].short}, והקורס הזה נספר שם.` : `נספר כבחירה מרשימה ${LISTS[i.list].short}.`;
+  }
+  if (i.kind === 'mandatory') { const c = courseByCode(code); return `קורס חובה שמחכה לך${c?.sem ? ` ב${semesterYearLabel(c.sem)}` : ''}. טוב לדעת מה בא.`; }
+  return '';
 }
 
 // ---------- the dialog ----------
@@ -216,14 +193,13 @@ function discHtml(code, card, state) {
   const builtIn = `
     ${i.syllabus ? `<p class="disc-syl">${esc(i.syllabus.length > 420 ? i.syllabus.slice(0, 420) + '…' : i.syllabus)}</p>` : '<p class="muted">אין סילבוס ב-CheeseFork לקורס הזה.</p>'}
     ${unlocks.length ? `<p class="small"><b>🔓 פותח את:</b> ${unlocks.map(u => esc(u.name)).join(' · ')}</p>` : ''}`;
-  const status = state === 'loading' ? '<p class="disc-status">✨ Claude כותב כרטיס מלא לקורס…</p>'
-    : state === 'nokey' ? '<p class="disc-status muted small">💡 עם מפתח API בהגדרות AI, Claude יכתוב כאן כרטיס מלא: מה לומדים, אילו דלתות זה פותח בתעשייה ובמחקר, ורעיונות לפרויקטים.</p>'
-    : state && state.error ? `<p class="disc-status small">⚠️ ${aiErrorHtml(state.error)}</p>` : '';
+  const status = state === 'pending' ? '<p class="disc-status muted small">📦 הכרטיס המלא לקורס הזה עוד לא נכתב (Claude מכין חבילת כרטיסים חדשה כל יום). בינתיים, הסילבוס:</p>' : '';
+  const mineWhy = discWhyLocal(code);
   const body = card ? `
     <p class="disc-hook">${esc(card.hook)}</p>
     <p>${esc(card.summary)}</p>
     <div class="disc-chips">${(card.topics || []).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
-    ${card.why ? `<p class="disc-why">🎯 ${esc(card.why)}</p>` : ''}
+    ${card.why || mineWhy ? `<p class="disc-why">🎯 ${esc([mineWhy, card.why].filter(Boolean).join(' '))}</p>` : ''}
     ${card.industry?.[0] ? `<p class="small"><b>💼 ${esc(card.industry[0].area)}:</b> ${esc(card.industry[0].examples)}</p>` : ''}
     <details class="disc-more"><summary>קרא עוד: הזדמנויות, פרויקטים ועומס</summary>
       <h4>🛠️ מה תדע לעשות</h4>${discList(card.skills)}
@@ -235,7 +211,7 @@ function discHtml(code, card, state) {
       <h4>📖 הסילבוס הרשמי</h4>${builtIn}
       ${i.prereqs ? `<div class="pq-line small"><b>דרישות קדם:</b> ${prereqHtml(i.prereqs)}</div>` : ''}
       ${offered ? `<p class="muted small">נפתח ב: ${esc(offered)}</p>` : ''}
-    </details>` : `${builtIn}
+    </details>` : `${mineWhy ? `<p class="disc-why">🎯 ${esc(mineWhy)}</p>` : ''}${builtIn}
     ${i.prereqs ? `<div class="pq-line small"><b>דרישות קדם:</b> ${prereqHtml(i.prereqs)}</div>` : ''}
     ${offered ? `<p class="muted small">נפתח ב: ${esc(offered)}</p>` : ''}`;
   const canWish = i.kind !== 'mandatory' && !courseByCode(code);
@@ -261,39 +237,17 @@ function discHtml(code, card, state) {
 }
 
 async function discShow(code = '') {
-  if (discBusy) return;
-  code = code || discState().next || '';
-  if (!code || discRating(code) || isWished(code)) {
-    await CF.loadRecent().catch(() => {});
-    code = discPick();
-  }
+  await Promise.all([discLoadCards(), Object.keys(CF.data).length ? null : CF.loadRecent().catch(() => {})]);
+  code = code || discPick();
   if (!code) return toast('לא מצאתי עוד קורסים להציע 🙂');
   const st = discState();
   st.recent = [code, ...(st.recent || []).filter(c => c !== code)].slice(0, 40);
-  st.next = '';
   discSave(st);
   const d = discDialog();
-  const draw = (card, state) => { d.innerHTML = discHtml(code, card, state); discBind(d, code); };
-  const saved = Store.get('courseCard', code)?.card;
-  draw(saved, saved ? '' : claudeKey() ? 'loading' : 'nokey');
+  const card = discReady(code);
+  d.innerHTML = discHtml(code, card, card ? '' : 'pending');
+  discBind(d, code);
   if (!d.open) d.showModal();
-  if (!saved && claudeKey()) {
-    discBusy = true;
-    try { const card = await discCard(code); if (d.open) draw(card, ''); }
-    catch (e) { console.warn('[discover]', e); if (d.open) draw(null, { error: e }); }
-    finally { discBusy = false; }
-  }
-  discPrefetch(code);
-}
-
-// Write the next card in the background, so the next pop-up opens with it ready.
-async function discPrefetch(current) {
-  if (!claudeKey() || discState().next) return;
-  const next = discPick(current);
-  if (!next) return;
-  const st = discState(); st.next = next; discSave(st);
-  if (Store.get('courseCard', next)) return;
-  try { await discCard(next); } catch (e) { console.warn('[discover] prefetch', e); }
 }
 
 function discBind(d, code) {
@@ -352,7 +306,7 @@ function initDiscover() {
   }
   // A few seconds after start (after the first screen and CheeseFork), and when the window
   // comes back after a while.
-  setTimeout(() => CF.loadRecent().catch(() => {}).then(discMaybeAuto), 4000);
+  setTimeout(() => Promise.all([discLoadCards(), CF.loadRecent().catch(() => {})]).then(discMaybeAuto), 4000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(discMaybeAuto, 1500); });
 }
 window.addEventListener('DOMContentLoaded', () => { try { initDiscover(); } catch (e) { console.error('[discover]', e); } });
