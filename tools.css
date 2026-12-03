@@ -109,6 +109,11 @@ button.tl-card { cursor: pointer; font: inherit; padding: 0; width: 100%; }
 .fs-oacts button:hover { color: var(--text); }
 .fs-cov { list-style: none; padding: 0; margin: 0; display: grid; gap: 3px; font-size: .84rem; }
 .fs-preview { background: #5b6476; border-radius: 12px; padding: 14px 4px; overflow: hidden; min-height: 400px; }
+.fs-full-x { display: none; }
+.fs-preview:fullscreen, body.fs-full .fs-preview { overflow: auto; border-radius: 0; padding: 56px 20px 30px; background: #5b6476; }
+body.fs-full { overflow: hidden; }
+body.fs-full .fs-preview { position: fixed; inset: 0; z-index: 900; }
+.fs-preview:fullscreen .fs-full-x, body.fs-full .fs-full-x { display: inline-flex; position: fixed; top: 10px; inset-inline-start: 12px; z-index: 2; }
 .fs-pages { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 794px; margin-inline: auto; }
 .fs-checks { display: flex; flex-wrap: wrap; gap: 6px; }
 .fs-checks .chip { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }

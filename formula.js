@@ -395,6 +395,7 @@ function renderSheetEditor(root, sheet) {
           <label class="fs-mini"><input type="checkbox" id="fsAuto" ${sheet.autofit !== false ? 'checked' : ''}> התאמה אוטומטית</label>
           ${sheet.autofit === false ? `<label class="fs-mini">גודל <input id="fsScale" type="range" min="0.6" max="1.3" step="0.01" value="${+sheet.scale || 1}"></label>` : ''}
           <button class="btn" type="button" id="fsAi">✨ עזרה מ-AI</button>
+          <button class="btn" type="button" id="fsFull" title="מסך מלא">⛶ מסך מלא</button>
           <button class="btn primary" type="button" id="fsPrint">🖨️ PDF</button>
           <button class="btn" type="button" id="fsMore" title="עוד">⋯</button>
           <button class="btn" type="button" id="fsTour" title="מדריך">🎓</button>
@@ -431,18 +432,21 @@ function renderSheetEditor(root, sheet) {
               : '<p class="muted small">כשהנוסחאון נוצר מהסילבוס, כאן תראה אילו נושאים מכוסים ומה חסר.</p>'}
           </div>
         </aside>
-        <div class="fs-preview" id="fsPreview"><div class="fs-pages" id="fsSheet"></div></div>
+        <div class="fs-preview" id="fsPreview"><button class="btn fs-full-x" type="button" id="fsFullX" title="יציאה ממסך מלא (Esc)">✕ יציאה ממסך מלא</button><div class="fs-pages" id="fsSheet"></div></div>
       </div>
     </section>`;
 
   const save = patch => Store.put('sheet', sheet.id, patch);
-  $('#fsBack', root).onclick = () => { fsOpenId = null; render(); };
+  $('#fsBack', root).onclick = () => { fsSetFull(false); fsOpenId = null; render(); };
   $('#fsTitle', root).onchange = e => save({ title: e.target.value.trim() });
   $('#fsPages', root).onchange = e => save({ pages: Math.max(1, Math.min(12, +e.target.value || 2)) });
   $('#fsCols', root).onchange = e => save({ cols: +e.target.value });
   $('#fsAuto', root).onchange = e => save({ autofit: e.target.checked });
   if ($('#fsScale', root)) $('#fsScale', root).onchange = e => save({ scale: +e.target.value });
   $('#fsPrint', root).onclick = fsPrint;
+  $('#fsFull', root).onclick = () => fsSetFull(true);
+  $('#fsFullX', root).onclick = () => fsSetFull(false);
+  if (fsFull) fsSetFull(true); // a save re-renders the editor, which drops the old preview out of full screen
   $('#fsAi', root).onclick = () => fsAiDialog(sheet);
   $('#fsMore', root).onclick = () => fsMoreDialog(sheet);
   $('#fsProfile', root).onclick = () => fsProfileDialog(sheet);
@@ -538,9 +542,36 @@ function fsHighlightSection() {
 function fsFitPreview() {
   const wrap = $('#fsPreview'), pages = $("#fsSheet");
   if (!wrap || !pages) return;
-  const z = Math.min(1.15, (wrap.clientWidth - 8) / FS_PAGE.w);
+  const z = Math.min(fsFull ? 2 : 1.15, (wrap.clientWidth - (fsFull ? 40 : 8)) / FS_PAGE.w);
   pages.style.zoom = z;
 }
+
+// Full screen for reading the sheet: the browser's own full screen where it exists (Esc leaves it),
+// and a page-filling overlay where it doesn't (iPhone Safari).
+let fsFull = false, fsFullEl = null;
+function fsSetFull(on) {
+  const wrap = $('#fsPreview');
+  fsFull = !!(on && wrap);
+  document.body.classList.toggle('fs-full', fsFull && !wrap.requestFullscreen);
+  if (fsFull && wrap.requestFullscreen && document.fullscreenElement !== wrap) {
+    fsFullEl = wrap;
+    const fallback = () => { if (fsFull && document.fullscreenElement !== wrap) { document.body.classList.add('fs-full'); fsFitPreview(); } };
+    wrap.requestFullscreen().catch(fallback);
+    setTimeout(fallback, 1200); // some embedded browsers leave the request hanging
+  }
+  if (!fsFull) { fsFullEl = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+  fsFitPreview();
+}
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && fsFullEl) {
+    // Esc (the same preview is still on the page) or leaving the editor ends full screen.
+    // A save re-renders the editor and replaces the preview; the new one has already asked for it again.
+    const now = $('#fsPreview');
+    if (!now || now === fsFullEl) fsSetFull(false);
+  }
+  fsFitPreview();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('fs-full')) fsSetFull(false); });
 window.addEventListener('resize', () => { if (currentView === 'formula') fsFitPreview(); });
 
 // ---------- editing ----------
