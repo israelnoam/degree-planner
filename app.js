@@ -293,6 +293,10 @@ function renderLooping() {
 }
 
 function render() {
+  // Scripts after app.js (tools.js, formula.js…) aren't read yet while the page is loading,
+  // so a render() from an early callback would hit an undefined screen. The start-up in
+  // DOMContentLoaded draws the screen anyway.
+  if (document.readyState === 'loading') return;
   if (renderLooping()) return;
   const views = { map: renderMap, planner: renderPlanner, performance: renderPerformance, tasks: renderTasks, timetable: renderTimetable, cv: renderCv, tools: renderTools, formula: renderFormula, settings: renderSettings };
   try {
