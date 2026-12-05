@@ -119,6 +119,7 @@ function renderTools(root) {
   const pinned = prefs.pinned.map(id => links.find(l => l.id === id)).filter(Boolean).filter(visible);
   const byGroup = g => links.filter(l => l.group === g && !prefs.pinned.includes(l.id) && visible(l));
 
+  fsDropSeededSummary();
   const active = courses().filter(c => c.status === 'active' && toolsMatch(c.name, c.code));
   root.innerHTML = `
     <section class="panel tools-panel">
@@ -185,6 +186,7 @@ function renderTools(root) {
   }
   bindNbSection(root); // the course rows' "📓 מחברות" buttons, and keeping the notebook list fresh
   bindCdrive(root);
+  $$('[data-summary]', root).forEach(b => b.onclick = () => courseSummaryDialog(b.dataset.summary));
   $$('[data-opensheet]', root).forEach(b => b.onclick = () => { fsOpenId = b.dataset.opensheet; go('formula'); });
   $$('[data-newsheet]', root).forEach(b => b.onclick = () => { go('formula'); fsNewSheet(b.dataset.newsheet); });
 
@@ -228,7 +230,7 @@ let toolsMenuOpen = ''; // the course whose 📚 menu is open
 function courseToolsRow(c) {
   const c8 = toCode8(c.code);
   const pg = Pangea.course(c.code);
-  const sheet = Store.list('sheet').find(s => s.course === c.code);
+  const sheet = Store.list('sheet').find(s => s.course === c.code && !fsIsSeededSummary(s));
   const nbCount = NB.countFor(c.code);
   const nbSug = nbSuggestedFor(c.code).length;
   const a = (label, url, extra = '') => `<a class="btn small" href="${esc(url)}" target="_blank" rel="noopener" ${extra}>${label}</a>`;
@@ -238,6 +240,7 @@ function courseToolsRow(c) {
     ? a('🎬 Panopto', panoptoUrl(c), `data-pchange="${esc(c.code)}" title="ההקלטות של הקורס. קליק ימני: שינוי התיקייה"`)
     : `<button type="button" class="btn small" data-pfolder="${esc(c.code)}" title="בפעם הראשונה: הדבק את הקישור לתיקיית הקורס ב-Panopto">🎬 Panopto</button>`;
   const materials = [
+    COURSE_SUMMARIES[c.code] ? `<button type="button" class="btn small" data-summary="${esc(c.code)}">📐 ריכוז נוסחאות</button>` : '',
     cdriveButtons(c),
     nbCount ? `<button type="button" class="btn small" data-nbopen="${esc(c.code)}">📓 מחברות (${nbCount})</button>` : '',
     `<button type="button" class="btn small ${nbSug ? 'primary' : ''}" data-nblink="${esc(c.code)}" title="בחירת תיקיות ה-Notability של הקורס">🔗 שיוך מחברות${nbSug ? ` (${nbSug} מוצעות)` : ''}</button>`,

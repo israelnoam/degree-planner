@@ -176,6 +176,10 @@ dialog.wide { width: min(980px, 96vw); max-width: 96vw; }
 .fs-theme-standard .fb-img img { width: 100%; height: auto; display: block; }
 .fs-theme-standard .fb-eq { text-align: center; margin: .3em 0; }
 .fs-theme-standard .fb-eq .katex-display { margin: .2em 0; }
+.cs-doc { background: #fff; color: #111; border-radius: 8px; padding: 8px 14px; font-size: 15px; line-height: 1.5; direction: rtl; }
+.cs-doc .cs-sec > summary { cursor: pointer; color: #1f3fbf; font-weight: 700; font-size: 1.15em; padding: .4em 0; border-bottom: 1px solid #dbe1f5; }
+.cs-doc .cs-blk { margin: .5em 0; }
+.cs-doc .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .fs-theme-standard .fb-eqt { font-weight: 700; text-align: start; }
 .fs-theme-standard .fb-eqn { font-size: .92em; color: #333; text-align: start; }
 .fs-theme-standard .fb-eq.central { border: 1.4px solid #db2777; background: #fdf0f6; border-radius: 5px; padding: .25em .5em; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

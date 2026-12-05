@@ -152,8 +152,7 @@ function fsUnits(sheet) {
   const units = [];
   (sheet.sections || []).forEach((s, si) => {
     if (s.hidden) return;
-    const blocks = (s.blocks || []).map((b, bi) => ({ b, bi })).filter(x => !x.b.hidden && (!sheet.onlyKey || x.b.key === 'central'));
-    if (sheet.onlyKey && !blocks.length) return;
+    const blocks = (s.blocks || []).map((b, bi) => ({ b, bi })).filter(x => !x.b.hidden);
     const title = `<h3 class="fs-sec" data-sec="${si}">${fsMd(s.title)}</h3>`;
     if (!blocks.length) { units.push({ html: title, si, bi: -1 }); return; }
     blocks.forEach(({ b, bi }, k) => units.push({ html: (k === 0 ? title : '') + `<div class="fs-blk" data-sec="${si}" data-blk="${bi}">${fsBlockHtml(b)}</div>`, si, bi, span: ['figure', 'image'].includes(b.t) && +b.span > 1 ? +b.span : 0 }));
@@ -394,7 +393,6 @@ function renderSheetEditor(root, sheet) {
           <label class="fs-mini">עמודים <input id="fsPages" type="number" min="1" max="12" value="${+sheet.pages || 2}"></label>
           <label class="fs-mini">עמודות <select id="fsCols">${[2, 3, 4].map(n => `<option ${(+sheet.cols || 3) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
           <label class="fs-mini"><input type="checkbox" id="fsAuto" ${sheet.autofit !== false ? 'checked' : ''}> התאמה אוטומטית</label>
-          ${sheet.onlyKey || secs.some(s => (s.blocks || []).some(b => b.key === 'central')) ? `<label class="fs-mini"><input type="checkbox" id="fsOnlyKey" ${sheet.onlyKey ? 'checked' : ''}> רק נוסחאות מרכזיות</label>` : ''}
           ${sheet.autofit === false ? `<label class="fs-mini">גודל <input id="fsScale" type="range" min="0.6" max="1.3" step="0.01" value="${+sheet.scale || 1}"></label>` : ''}
           <button class="btn" type="button" id="fsAi">✨ עזרה מ-AI</button>
           <button class="btn" type="button" id="fsFull" title="מסך מלא">⛶ מסך מלא</button>
@@ -441,7 +439,6 @@ function renderSheetEditor(root, sheet) {
   const save = patch => Store.put('sheet', sheet.id, patch);
   $('#fsBack', root).onclick = () => { fsSetFull(false); fsOpenId = null; render(); };
   $('#fsTitle', root).onchange = e => save({ title: e.target.value.trim() });
-  if ($('#fsOnlyKey', root)) $('#fsOnlyKey', root).onchange = e => save({ onlyKey: e.target.checked });
   $('#fsPages', root).onchange = e => save({ pages: Math.max(1, Math.min(12, +e.target.value || 2)) });
   $('#fsCols', root).onchange = e => save({ cols: +e.target.value });
   $('#fsAuto', root).onchange = e => save({ autofit: e.target.checked });
@@ -2415,29 +2412,57 @@ function fsApplyExtras() {
   if (added) toast(`נוספו לנוסחאון של פיסיקה 2: קבועים בסיסיים ומשולש המעברים`);
   fsUpgradeP2();
   fsUpgradePde();
-  fsAddSolids2();
+  fsDropSeededSummary();
 }
 
-// ---------- the student's formula summary of Solid Mechanics 2 (034053), added once ----------
-// Fixed id, so two devices don't make two copies. It is stamped with a fixed old time, so a copy that was
-// edited or deleted on another device wins over a fresh one added here before the first sync.
-const FS_SOLIDS2_ID = 'solids2-lifshitz';
-const FS_SOLIDS2_TIME = Date.UTC(2026, 11, 4);
-let fsSolids2Busy = false;
-async function fsAddSolids2() {
-  const key = `sheet:${FS_SOLIDS2_ID}`;
-  if (Store.recs[key] || fsSolids2Busy) return;
-  fsSolids2Busy = true;
+// ---------- a course's formula summary: a reading view, opened from the course's study materials ----------
+const COURSE_SUMMARIES = { '034053': 'formula-updates/solids2-lifshitz.json' };
+
+// The first release put the Solid Mechanics 2 summary in the generator. That copy is removed, unless it was edited.
+const fsIsSeededSummary = x => x.id === 'solids2-lifshitz' && x.u === Date.UTC(2026, 11, 4);
+function fsDropSeededSummary() {
+  const x = Store.get('sheet', 'solids2-lifshitz');
+  if (x && fsIsSeededSummary(x)) Store.remove('sheet', x.id);
+}
+
+async function courseSummaryDialog(code) {
+  let data;
   try {
-    const data = await (await fetch('formula-updates/solids2-lifshitz.json')).json();
-    if (!Array.isArray(data.sections) || !data.sections.length || Store.recs[key]) return;
-    const fu = Object.fromEntries(Object.keys(data).map(k => [k, FS_SOLIDS2_TIME]));
-    Store.recs[key] = { ...data, kind: 'sheet', id: FS_SOLIDS2_ID, u: FS_SOLIDS2_TIME, fu };
-    Store.persist();
-    Store.emit();
-    toast('📐 נוסף נוסחאון: ריכוז נוסחאות — מכניקת מוצקים 2');
-    if (currentView === 'formula' && !fsOpenId) render();
-  } catch { /* offline: try again next time */ } finally { fsSolids2Busy = false; }
+    const [res] = await Promise.all([fetch(COURSE_SUMMARIES[code]), loadKatex()]);
+    data = await res.json();
+  } catch { return toast('לא הצלחתי לטעון את ריכוז הנוסחאות. בדוק את החיבור ונסה שוב.'); }
+  openWide(`
+    <h2>📐 ${esc(data.title)}</h2>
+    <div class="row wrap">
+      <input type="search" id="csFilter" placeholder="🔍 חיפוש נוסחה לפי שם, מספר או הסבר…" style="flex:1;min-width:200px">
+      <label class="fs-mini"><input type="checkbox" id="csKey"> רק נוסחאות מרכזיות</label>
+    </div>
+    <p class="muted small">לחיצה על פרק פותחת את הנוסחאות שלו. מסגרת ורודה = נוסחה מרכזית.</p>
+    <div class="fs-theme-standard cs-doc">
+      ${data.sections.map(sec => `<details class="cs-sec"><summary>${fsMd(sec.title)}</summary>
+        ${sec.blocks.map(b => `<div class="cs-blk${b.key === 'central' ? ' key' : ''}">${fsBlockHtml(b)}</div>`).join('')}</details>`).join('')}
+    </div>
+    <p class="muted" id="csNone" hidden>לא נמצאו נוסחאות שמתאימות לחיפוש.</p>
+    ${closeBtn}`, form => {
+    const filter = $('#csFilter', form), onlyKey = $('#csKey', form);
+    const apply = () => {
+      const q = filter.value.trim().toLowerCase(), narrowed = !!q || onlyKey.checked;
+      let shown = 0;
+      $$('.cs-sec', form).forEach(sec => {
+        let n = 0;
+        $$('.cs-blk', sec).forEach(el => {
+          el.hidden = (onlyKey.checked && !el.classList.contains('key')) || (!!q && !el.textContent.toLowerCase().includes(q));
+          if (!el.hidden) n++;
+        });
+        sec.hidden = !n;
+        if (narrowed) sec.open = n > 0;
+        shown += n;
+      });
+      $('#csNone', form).hidden = shown > 0;
+    };
+    filter.oninput = onlyKey.onchange = apply;
+    filter.onkeydown = e => { if (e.key === 'Enter') e.preventDefault(); };
+  });
 }
 
 // ---------- one-time update of the PDE sheet (104228), from the review of 2026-11-23 ----------
