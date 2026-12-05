@@ -241,6 +241,7 @@ function courseToolsRow(c) {
     : `<button type="button" class="btn small" data-pfolder="${esc(c.code)}" title="בפעם הראשונה: הדבק את הקישור לתיקיית הקורס ב-Panopto">🎬 Panopto</button>`;
   const materials = [
     COURSE_SUMMARIES[c.code] ? `<button type="button" class="btn small" data-summary="${esc(c.code)}">📐 ריכוז נוסחאות</button>` : '',
+    COURSE_SITES[c.code] ? a('🌐 אתר הנוסחאות (Claude)', COURSE_SITES[c.code], 'title="האתר שקלוד בנה לקורס. נפתח כשמחוברים לחשבון Claude שלך"') : '',
     cdriveButtons(c),
     nbCount ? `<button type="button" class="btn small" data-nbopen="${esc(c.code)}">📓 מחברות (${nbCount})</button>` : '',
     `<button type="button" class="btn small ${nbSug ? 'primary' : ''}" data-nblink="${esc(c.code)}" title="בחירת תיקיות ה-Notability של הקורס">🔗 שיוך מחברות${nbSug ? ` (${nbSug} מוצעות)` : ''}</button>`,

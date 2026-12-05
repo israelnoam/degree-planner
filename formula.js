@@ -2417,6 +2417,8 @@ function fsApplyExtras() {
 
 // ---------- a course's formula summary: a reading view, opened from the course's study materials ----------
 const COURSE_SUMMARIES = { '034053': 'formula-updates/solids2-lifshitz.json' };
+// Web pages Claude built for a course. They are private: each opens only for its owner, signed in to claude.ai.
+const COURSE_SITES = { '034053': 'https://claude.ai/artifact/U8dRUfdf79cxXpxRpcsTv7' };
 
 // The first release put the Solid Mechanics 2 summary in the generator. That copy is removed, unless it was edited.
 const fsIsSeededSummary = x => x.id === 'solids2-lifshitz' && x.u === Date.UTC(2026, 11, 4);
@@ -2437,7 +2439,7 @@ async function courseSummaryDialog(code) {
       <input type="search" id="csFilter" placeholder="🔍 חיפוש נוסחה לפי שם, מספר או הסבר…" style="flex:1;min-width:200px">
       <label class="fs-mini"><input type="checkbox" id="csKey"> רק נוסחאות מרכזיות</label>
     </div>
-    <p class="muted small">לחיצה על פרק פותחת את הנוסחאות שלו. מסגרת ורודה = נוסחה מרכזית.</p>
+    <p class="muted small">לחיצה על פרק פותחת את הנוסחאות שלו. מסגרת ורודה = נוסחה מרכזית.${COURSE_SITES[code] ? ` · <a href="${esc(COURSE_SITES[code])}" target="_blank" rel="noopener">🌐 לאתר שקלוד בנה ↗</a>` : ''}</p>
     <div class="fs-theme-standard cs-doc">
       ${data.sections.map(sec => `<details class="cs-sec"><summary>${fsMd(sec.title)}</summary>
         ${sec.blocks.map(b => `<div class="cs-blk${b.key === 'central' ? ' key' : ''}">${fsBlockHtml(b)}</div>`).join('')}</details>`).join('')}
