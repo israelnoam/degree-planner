@@ -1,0 +1,1594 @@
+{
+ "title": "ריכוז נוסחאות — מכניקת מוצקים 2 (ליפשיץ)",
+ "course": "034053",
+ "pages": 12,
+ "cols": 2,
+ "theme": "standard",
+ "autofit": true,
+ "footer": "מכניקת מוצקים 2 · לפי ספר הקורס (ליפשיץ, מהדורה שנייה 2004) · מסגרת ורודה = נוסחה מרכזית",
+ "profile": [
+  "derivations",
+  "tables"
+ ],
+ "sections": [
+  {
+   "id": "c0",
+   "title": "מוסכמות וסימונים",
+   "blocks": [
+    {
+     "t": "list",
+     "style": "square",
+     "items": [
+      "הסכם הסכימה של איינשטיין: אינדקס שחוזר פעמיים באותו איבר מסוכם על 1, 2, 3. לדוגמה, t_i = σ_ij n_j פירושו t_1 = σ_11 n_1 + σ_12 n_2 + σ_13 n_3.",
+      "ב-σ_ij האינדקס הראשון (i) הוא כיוון פעולת הרכיב, והשני (j) הוא המישור שעליו הוא פועל, כלומר הנורמל שלו.",
+      "כשמופיע קו מעל אינדקס חוזר, למשל σ_nn, אין סכימה.",
+      "n הוא וקטור היחידה הניצב למישור וכיוונו החוצה. s הוא וקטור היחידה בכיוון רכיב הגזירה.",
+      "A_ir הם קוסינוסי הכיוון בין המערכת החדשה (e'_i) למערכת הישנה (e_r).",
+      "דלתא של קרונקר: δ_ij שווה 1 כש-i = j, ו-0 אחרת."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "title": "פרק 1 — מאמצים",
+   "blocks": [
+    {
+     "t": "h",
+     "md": "1-1 מבוא: מאמץ חד־ממדי"
+    },
+    {
+     "t": "eq",
+     "label": "מאמץ נורמלי במוט במתיחה",
+     "tex": "\\sigma = \\frac{F}{A}",
+     "note": "**פיתוח:** הכוח F מתחלק באופן אחיד על שטח החתך הרוחבי A, ולכן הכוח ליחידת שטח הוא F/A."
+    },
+    {
+     "t": "eq",
+     "label": "מאמץ גזירה ממוצע בפין של מחבר מזלג (גזירה כפולה)",
+     "tex": "\\tau = \\frac{F}{2A}",
+     "note": "**פיתוח:** הפין נגזר בשני חתכים, כל אחד בשטח A, ולכן הכוח F מתחלק על שטח כולל של 2A."
+    },
+    {
+     "t": "h",
+     "md": "1-2 וקטור מאמץ"
+    },
+    {
+     "t": "eq",
+     "label": "(1-1) וקטור המאמץ על חתך רוחבי",
+     "tex": "\\underline{t} = \\frac{F}{A}\\,\\underline{e}_1 = \\sigma\\,\\underline{e}_1 \\equiv \\underline{T}_1",
+     "note": "**פיתוח:** למאמץ יש גודל (σ = F/A) ויש לו כיוון (e_1), ולכן הוא וקטור. T_1 הוא הסימון לווקטור המאמץ על מישור שהנורמל שלו e_1."
+    },
+    {
+     "t": "eq",
+     "label": "קשר בין שטח חתך משופע לשטח החתך הרוחבי",
+     "tex": "\\begin{gathered}A = S\\cos\\theta = S\\,\\underline{n}\\cdot\\underline{e}_1 = S\\,n_1 \\\\[3pt] \\underline{n}=(n_1,n_2,0)\\end{gathered}",
+     "note": "**פיתוח:** החתך המשופע S נוטה בזווית θ ביחס לחתך הרוחבי, והיטל השטח שלו על מישור החתך הרוחבי הוא A."
+    },
+    {
+     "t": "eq",
+     "label": "(1-2) וקטור המאמץ על חתך משופע במוט חד־צירי",
+     "tex": "\\underline{t} = \\frac{F}{S}\\,\\underline{e}_1 = \\frac{F}{A}\\,\\underline{e}_1\\,n_1 = (\\sigma\\underline{e}_1)\\,n_1 = \\underline{T}_1\\,n_1",
+     "note": "**פיתוח:** על החתך המשופע פועל אותו כוח F בכיוון e_1, אבל הוא מתחלק על שטח S. מציבים S = A/n_1. מסקנה: וקטור המאמץ תלוי גם בכיוון המישור n."
+    },
+    {
+     "t": "eq",
+     "label": "סימונים",
+     "tex": "\\begin{gathered}\\underline{T}_i = \\underline{t}(\\sigma;\\underline{e}_i) \\\\[3pt] \\underline{t} = \\underline{t}(\\sigma;\\underline{n})\\end{gathered}"
+    },
+    {
+     "t": "h",
+     "md": "1-3 וקטור מאמץ בהעמסה תלת־ממדית"
+    },
+    {
+     "t": "eq",
+     "label": "קשרים גיאומטריים בפירמידת קושי (ציור 1-2)",
+     "tex": "n_1 = \\frac{\\overline{BG}}{\\overline{BC}},\\quad n_2 = \\frac{\\overline{BG}}{\\overline{BD}},\\quad n_3=\\cos\\alpha_3 = \\frac{\\overline{BG}}{\\overline{BE}}",
+     "note": "**פיתוח:** BG הוא הגובה מהקודקוד B אל הפאה המשופעת CDE. לכן הוא ההיטל של כל צלע (BC, BD, BE) על הכיוון n."
+    },
+    {
+     "t": "eq",
+     "label": "נפח הפירמידה",
+     "tex": "dV = \\tfrac13 S\\,\\overline{BG} = \\tfrac13 S_1\\,\\overline{BC} = \\tfrac13 S_2\\,\\overline{BD} = \\tfrac13 S_3\\,\\overline{BE}",
+     "note": "**פיתוח:** הנפח הוא שליש בסיס כפול גובה, וכל פאה יכולה לשמש בסיס."
+    },
+    {
+     "t": "eq",
+     "label": "(1-3) שטחי הפאות",
+     "tex": "S = \\frac{S_1}{n_1} = \\frac{S_2}{n_2} = \\frac{S_3}{n_3} \\;\\;\\Rightarrow\\;\\; S_i = S\\,n_i,\\quad i=1,2,3",
+     "note": "**פיתוח:** מכפילים את ביטויי הנפח ב-3/BG ומציבים את הגדרות n_i."
+    },
+    {
+     "t": "eq",
+     "label": "(1-4) שיווי משקל כוחות על הפירמידה",
+     "tex": "S\\,\\underline{t}(\\sigma;\\underline{n}) + S_1\\,\\underline{t}(\\sigma;-\\underline{e}_1) + S_2\\,\\underline{t}(\\sigma;-\\underline{e}_2) + S_3\\,\\underline{t}(\\sigma;-\\underline{e}_3) = 0",
+     "note": "**פיתוח:** סכום כל הכוחות על הפאות (מאמץ כפול שטח) הוא אפס. כוחות נפחיים זניחים, כי הם מסדר dV שקטן יותר מהשטחים."
+    },
+    {
+     "t": "eq",
+     "label": "(1-5) שיווי משקל של גוף P",
+     "tex": "\\begin{gathered}\\underline{f}_A + \\underline{f}_B = 0 \\\\[3pt] \\underline{m}_A + \\underline{m}_B + \\underline{x}_A\\times\\underline{f}_A + \\underline{x}_B\\times\\underline{f}_B = 0\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(1-6) שיווי משקל של החלק P1",
+     "tex": "\\begin{gathered}\\underline{f}_A + \\underline{f}_C = 0 \\\\[3pt] \\underline{m}_A + \\underline{m}_C + \\underline{x}_A\\times\\underline{f}_A + \\underline{x}_C\\times\\underline{f}_C = 0\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(1-7) שיווי משקל של החלק P2",
+     "tex": "\\begin{gathered}\\underline{f}_B + \\underline{f}_{C^*} = 0 \\\\[3pt] \\underline{m}_B + \\underline{m}_{C^*} + \\underline{x}_B\\times\\underline{f}_B + \\underline{x}_{C^*}\\times\\underline{f}_{C^*} = 0\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(1-8), (1-9) פעולה ותגובה",
+     "tex": "\\begin{gathered}\\underline{f}_C = -\\underline{f}_{C^*} \\\\[3pt] \\underline{m}_C = -\\underline{m}_{C^*}\\end{gathered}",
+     "note": "**פיתוח:** מחברים את (1-6) ו-(1-7) ומחסירים את (1-5). במשוואת המומנטים משתמשים גם ב-x_C = x_C*."
+    },
+    {
+     "t": "eq",
+     "label": "(1-10) וקטור המאמץ משני צידי החתך",
+     "tex": "\\underline{t}(\\sigma;\\underline{n}) = -\\underline{t}(\\sigma;-\\underline{n})",
+     "note": "**פיתוח:** זה החוק השלישי של ניוטון, (1-8), ליחידת שטח."
+    },
+    {
+     "t": "eq",
+     "label": "(1-11) עד (1-13) נוסחת קושי בצורה וקטורית",
+     "tex": "\\begin{gathered}\\underline{t}(\\sigma;\\underline{n}) - n_1\\underline{t}(\\sigma;\\underline{e}_1) - n_2\\underline{t}(\\sigma;\\underline{e}_2) - n_3\\underline{t}(\\sigma;\\underline{e}_3) = 0 \\\\[3pt] \\underline{t} = \\underline{T}_1 n_1 + \\underline{T}_2 n_2 + \\underline{T}_3 n_3 = \\underline{T}_j\\,n_j\\end{gathered}",
+     "note": "**פיתוח:** מציבים את (1-10) ב-(1-4), מחלקים ב-S ומשתמשים ב-(1-3) (S_i/S = n_i). מסקנה: שלושת הווקטורים T_i מגדירים את מצב המאמצים בנקודה."
+    },
+    {
+     "t": "eq",
+     "label": "(1-14), (1-15) רכיבי טנזור המאמץ",
+     "tex": "\\begin{gathered}\\begin{aligned} \\underline{T}_1 &= \\sigma_{11}\\underline{e}_1 + \\sigma_{21}\\underline{e}_2 + \\sigma_{31}\\underline{e}_3\\\\ \\underline{T}_2 &= \\sigma_{12}\\underline{e}_1 + \\sigma_{22}\\underline{e}_2 + \\sigma_{32}\\underline{e}_3\\\\ \\underline{T}_3 &= \\sigma_{13}\\underline{e}_1 + \\sigma_{23}\\underline{e}_2 + \\sigma_{33}\\underline{e}_3 \\end{aligned} \\\\[3pt] \\Rightarrow \\underline{T}_j = \\sigma_{ij}\\,\\underline{e}_i, \\quad \\sigma_{ij} = \\underline{e}_i\\cdot\\underline{T}_j\\end{gathered}",
+     "note": "**פיתוח:** מפרקים כל וקטור T_j לרכיבים לפי הבסיס, כלומר σ_ij = e_i · T_j."
+    },
+    {
+     "t": "eq",
+     "label": "(1-16), (1-17) נוסחת קושי ברכיבים",
+     "tex": "\\begin{gathered}t_i = \\sigma_{kj}\\,\\delta_{ki}\\,n_j = \\sigma_{ij}\\,n_j \\\\[3pt] \\Longleftrightarrow \\begin{pmatrix}t_1\\\\t_2\\\\t_3\\end{pmatrix}= \\begin{pmatrix}\\sigma_{11}&\\sigma_{12}&\\sigma_{13}\\\\ \\sigma_{21}&\\sigma_{22}&\\sigma_{23}\\\\ \\sigma_{31}&\\sigma_{32}&\\sigma_{33}\\end{pmatrix} \\begin{pmatrix}n_1\\\\n_2\\\\n_3\\end{pmatrix}\\end{gathered}",
+     "note": "**פיתוח:** מציבים (1-15) ב-(1-13), כופלים סקלרית ב-e_i ומשתמשים ב-e_k · e_i = δ_ki.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(1-18) סימטריית טנזור המאמץ",
+     "tex": "\\big[(\\sigma_{21}dx_2)dx_1 - (\\sigma_{12}dx_1)dx_2\\big]dx_3\\,\\underline{e}_3 = 0 \\;\\Rightarrow\\; \\sigma_{21}=\\sigma_{12}, \\quad \\sigma_{ij}=\\sigma_{ji}",
+     "note": "**פיתוח:** שיווי משקל מומנטים סביב e_3 על קובייה קטנה. כוח הגזירה הוא מאמץ כפול שטח פאה, וזרוע המומנט היא אורך הצלע. מחלקים ב-dx_1 dx_2 dx_3. לכן יש רק 6 רכיבים בלתי תלויים.",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "הטנזור כבעיית ערכים עצמיים"
+    },
+    {
+     "t": "eq",
+     "label": "מישור ראשי: וקטור המאמץ מקביל לנורמל",
+     "tex": "\\begin{gathered}\\underline{t} = \\lambda\\underline{n} \\;\\Rightarrow\\; \\sigma_{ij}n_j = \\lambda n_i \\;\\Rightarrow\\; (\\sigma_{ij} - \\lambda\\delta_{ij})\\,n_j = 0 \\\\[3pt] \\begin{aligned} (\\sigma_{11}-\\lambda)n_1 + \\sigma_{12}n_2 + \\sigma_{13}n_3 &= 0\\\\ \\sigma_{21}n_1 + (\\sigma_{22}-\\lambda)n_2 + \\sigma_{23}n_3 &= 0\\\\ \\sigma_{31}n_1 + \\sigma_{32}n_2 + (\\sigma_{33}-\\lambda)n_3 &= 0 \\end{aligned} \\\\[3pt] \\Rightarrow \\det(\\sigma_{ij}-\\lambda\\delta_{ij}) = 0\\end{gathered}",
+     "note": "**פיתוח:** מציבים את (1-16) ומשווים מקדמים של e_i. למערכת הומוגנית יש פתרון לא טריוויאלי רק כשהדטרמיננטה מתאפסת. שלושת השורשים הם המאמצים הראשיים σ_1, σ_2, σ_3, והכיוונים העצמיים הם הכיוונים הראשיים.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "הטנזור במערכת הצירים הראשית",
+     "tex": "\\sigma'_{ij} = \\begin{pmatrix}\\sigma_1&0&0\\\\0&\\sigma_2&0\\\\0&0&\\sigma_3\\end{pmatrix}"
+    },
+    {
+     "t": "eq",
+     "label": "(1-19) רכיב נורמלי של וקטור המאמץ",
+     "tex": "\\sigma_{\\overline{nn}} = \\underline{n}\\cdot\\underline{t} = n_i t_i = n_i\\sigma_{ij}n_j = \\sigma_{ij}n_i n_j",
+     "note": "**פיתוח:** היטל של t על n, ומציבים t_i = σ_ij n_j."
+    },
+    {
+     "t": "eq",
+     "label": "(1-20) רכיב הגזירה של וקטור המאמץ",
+     "tex": "\\begin{gathered}\\sigma_{ns} = \\underline{s}\\cdot\\underline{t} = s_i\\sigma_{ij}n_j = \\sigma_{ij}s_i n_j \\\\[3pt] \\sigma_{ns}\\,\\underline{s} = \\underline{t} - \\sigma_{\\overline{nn}}\\,\\underline{n}\\end{gathered}",
+     "note": "**פיתוח:** s ניצב ל-n ונמצא במישור של t ו-n. הרכיב המשיקי הוא מה שנשאר מ-t אחרי שמורידים את הרכיב הנורמלי."
+    },
+    {
+     "t": "h",
+     "md": "1-4 בעיות מישוריות"
+    },
+    {
+     "t": "eq",
+     "label": "(1-21), (1-22) מאמץ מישורי ומאמץ מישורי מוכלל",
+     "tex": "\\begin{gathered}\\sigma_{ij}=\\begin{pmatrix}\\sigma_{11}&\\sigma_{12}&0\\\\\\sigma_{12}&\\sigma_{22}&0\\\\0&0&0\\end{pmatrix} \\\\[3pt] \\sigma_{ij}=\\begin{pmatrix}\\sigma_{11}&\\sigma_{12}&0\\\\\\sigma_{12}&\\sigma_{22}&0\\\\0&0&\\sigma_{33}\\end{pmatrix}\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "וקטורי היחידה במישור",
+     "tex": "\\begin{gathered}\\underline{n} = \\cos\\theta\\,\\underline{e}_1 + \\sin\\theta\\,\\underline{e}_2 \\\\[3pt] \\underline{s} = -\\sin\\theta\\,\\underline{e}_1 + \\cos\\theta\\,\\underline{e}_2\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(1-23) מאמצים על מישור משופע",
+     "tex": "\\begin{aligned} \\sigma_{\\overline{nn}} &= \\sigma_{11}\\cos^2\\theta + \\sigma_{22}\\sin^2\\theta + 2\\sigma_{12}\\sin\\theta\\cos\\theta\\\\ \\sigma_{ns} &= -(\\sigma_{11}-\\sigma_{22})\\sin\\theta\\cos\\theta + \\sigma_{12}(\\cos^2\\theta - \\sin^2\\theta) \\end{aligned}",
+     "note": "**פיתוח:** מציבים את n ו-s ב-(1-19) וב-(1-20), עם σ_12 = σ_21."
+    },
+    {
+     "t": "eq",
+     "label": "זהויות זווית כפולה",
+     "tex": "\\cos2\\theta=\\cos^2\\theta-\\sin^2\\theta,\\quad \\sin2\\theta = 2\\sin\\theta\\cos\\theta,\\quad \\sin^2\\theta = \\tfrac12(1-\\cos2\\theta),\\quad \\cos^2\\theta=\\tfrac12(1+\\cos2\\theta)"
+    },
+    {
+     "t": "eq",
+     "label": "(1-24) מאמצים על מישור משופע, בזווית כפולה",
+     "tex": "\\begin{aligned} \\sigma &= \\sigma_{\\overline{nn}} = \\frac{\\sigma_{11}+\\sigma_{22}}{2} + \\frac{\\sigma_{11}-\\sigma_{22}}{2}\\cos2\\theta + \\sigma_{12}\\sin2\\theta\\\\ \\tau &= \\sigma_{ns} = -\\frac{\\sigma_{11}-\\sigma_{22}}{2}\\sin2\\theta + \\sigma_{12}\\cos2\\theta \\end{aligned}",
+     "note": "**פיתוח:** מציבים את זהויות הזווית הכפולה ב-(1-23).",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(1-25) כיוונים ראשיים",
+     "tex": "\\frac{d\\sigma}{d\\theta} = 2\\left[-\\frac{\\sigma_{11}-\\sigma_{22}}{2}\\sin2\\theta + \\sigma_{12}\\cos2\\theta\\right]=0 \\;\\Rightarrow\\; \\tan(2\\theta)_{\\sigma_{\\max/\\min}} = \\frac{2\\sigma_{12}}{\\sigma_{11}-\\sigma_{22}}",
+     "note": "**פיתוח:** גוזרים את σ(θ) ומאפסים. הביטוי בסוגריים הוא בדיוק τ(θ), ולכן על מישור ראשי אין גזירה.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(1-26) הזווית בין שני הכיוונים הראשיים",
+     "tex": "\\theta_{\\sigma_{\\min}} = \\theta_{\\sigma_{\\max}} \\pm \\frac{\\pi}{2}",
+     "note": "**פיתוח:** ל-tan 2θ יש שני פתרונות בהפרש π בתחום 0 ≤ 2θ ≤ 2π, ולכן הפרש של π/2 ב-θ."
+    },
+    {
+     "t": "eq",
+     "label": "(1-27) מאמצים ראשיים במישור",
+     "tex": "\\sigma_{\\max/\\min} = \\frac{\\sigma_{11}+\\sigma_{22}}{2} \\pm \\left[\\left(\\frac{\\sigma_{11}-\\sigma_{22}}{2}\\right)^2 + \\sigma_{12}^2\\right]^{1/2}",
+     "note": "**פיתוח:** מציבים את 2θ מ-(1-25) ב-(1-24), עם sin 2θ = 2σ_12/R ו-cos 2θ = (σ_11 − σ_22)/R, כש-R = √((σ_11 − σ_22)² + 4σ_12²). כדי לדעת איזו זווית שייכת ל-σ_max, מציבים אחת מהן ב-(1-24).",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(1-28) כיוון מאמץ הגזירה המקסימלי",
+     "tex": "\\frac{d\\tau}{d\\theta} = -2\\left[\\frac{\\sigma_{11}-\\sigma_{22}}{2}\\cos2\\theta + \\sigma_{12}\\sin2\\theta\\right]=0 \\;\\Rightarrow\\; \\tan(2\\theta)_{\\tau_{\\max/\\min}} = -\\frac{\\sigma_{11}-\\sigma_{22}}{2\\sigma_{12}}"
+    },
+    {
+     "t": "eq",
+     "label": "הקשר בין כיווני הגזירה המקסימלית והכיוונים הראשיים",
+     "tex": "\\tan(2\\theta)_{\\sigma}\\cdot\\tan(2\\theta)_{\\tau} = -1",
+     "note": "**פיתוח:** מכפלת (1-25) ו-(1-28). לכן 2θ_τ ניצב ל-2θ_σ, ומישורי הגזירה המקסימלית נוטים ב-45° למישורים הראשיים."
+    },
+    {
+     "t": "eq",
+     "label": "(1-29) המאמץ הנורמלי על מישורי הגזירה המקסימלית",
+     "tex": "\\sigma_{\\theta_{\\tau}} = \\frac{\\sigma_{11}+\\sigma_{22}}{2} = \\frac{\\sigma_1+\\sigma_2}{2}"
+    },
+    {
+     "t": "eq",
+     "label": "(1-30) מאמץ הגזירה המקסימלי במישור",
+     "tex": "\\begin{gathered}\\tau_{\\max/\\min} = \\pm\\left[\\left(\\frac{\\sigma_{11}-\\sigma_{22}}{2}\\right)^2 + \\sigma_{12}^2\\right]^{1/2} \\\\[3pt] \\tau_{\\max} = -\\tau_{\\min}\\end{gathered}",
+     "note": "**פיתוח:** מציבים את הזוויות מ-(1-28) ב-(1-24). האיבר של cos 2θ ושל sin 2θ במשוואת σ מתבטלים זה בזה.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(1-31) גזירה מקסימלית מהמאמצים הראשיים",
+     "tex": "\\begin{gathered}\\tau_{\\max} = \\frac{\\sigma_{\\max}-\\sigma_{\\min}}{2} \\\\[3pt] \\tau_{\\min} = -\\tau_{\\max}\\end{gathered}",
+     "note": "**פיתוח:** משווים בין (1-27) ל-(1-30). השורש ב-(1-30) הוא חצי ההפרש בין σ_max ל-σ_min. מקרה פרטי: בלחץ הידרוסטטי σ_ij = −p δ_ij, כל המאמצים הראשיים שווים, ולכן אין גזירה על אף מישור.",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "1-5 טרנספורמציה של מאמצים"
+    },
+    {
+     "t": "eq",
+     "label": "(1-32) רכיבי הטנזור בשתי מערכות צירים",
+     "tex": "\\begin{gathered}\\underline{T}_j = \\sigma_{ij}\\underline{e}_i \\;\\Rightarrow\\; \\sigma_{ij}=\\underline{e}_i\\cdot\\underline{T}_j \\\\[3pt] \\underline{T}'_j = \\sigma'_{ij}\\underline{e}'_i \\;\\Rightarrow\\; \\sigma'_{ij}=\\underline{e}'_i\\cdot\\underline{T}'_j\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(1-33) טרנספורמציה דו־ממדית",
+     "tex": "\\begin{aligned} \\sigma'_{11} \\equiv \\sigma(\\theta) &= \\frac{\\sigma_{11}+\\sigma_{22}}{2} + \\frac{\\sigma_{11}-\\sigma_{22}}{2}\\cos2\\theta + \\sigma_{12}\\sin2\\theta\\\\ \\sigma'_{12} \\equiv \\tau(\\theta) &= -\\frac{\\sigma_{11}-\\sigma_{22}}{2}\\sin2\\theta + \\sigma_{12}\\cos2\\theta\\\\ \\sigma'_{22} \\equiv \\sigma\\!\\left(\\theta+\\tfrac{\\pi}{2}\\right) &= \\frac{\\sigma_{11}+\\sigma_{22}}{2} - \\frac{\\sigma_{11}-\\sigma_{22}}{2}\\cos2\\theta - \\sigma_{12}\\sin2\\theta \\end{aligned}",
+     "note": "**פיתוח:** מצמידים את e'_1 ל-n ואת e'_2 ל-s ב-(1-24). את σ'_22 מקבלים כשמציבים θ + π/2, ואז cos 2θ ו-sin 2θ מחליפים סימן. הנוסחאות מתאימות גם למאמץ מישורי מוכלל.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(1-34), (1-35) קוסינוסי כיוון",
+     "tex": "\\begin{gathered}A_{ir} = \\underline{e}'_i\\cdot\\underline{e}_r = \\cos(x'_i; x_r) \\\\[3pt] \\underline{e}'_i = A_{ir}\\,\\underline{e}_r\\end{gathered}",
+     "note": "האינדקס הראשון של A שייך למערכת החדשה (עם תג), והשני למערכת הישנה."
+    },
+    {
+     "t": "eq",
+     "label": "(1-36), (1-37) וקטור המאמץ על מישור e'_j",
+     "tex": "\\begin{gathered}\\underline{t}(\\sigma;\\underline{n}) = \\underline{e}_r\\sigma_{rs}(\\underline{n}\\cdot\\underline{e}_s) \\\\[3pt] \\underline{T}'_j = \\underline{t}(\\sigma;\\underline{e}'_j) = \\underline{e}_r\\,\\sigma_{rs}\\,A_{js}\\end{gathered}",
+     "note": "**פיתוח:** נוסחת קושי (1-16) עם n = e'_j, ולכן n_s = e'_j · e_s = A_js."
+    },
+    {
+     "t": "eq",
+     "label": "(1-38), (1-39) חוק הטרנספורמציה של טנזור מסדר שני",
+     "tex": "\\begin{gathered}\\sigma'_{ij} = A_{ir}\\,\\sigma_{rs}\\,A_{js} = A_{ir}\\,\\sigma_{rs}\\,A^T_{sj} \\\\[3pt] \\Longleftrightarrow [\\sigma'] = [A][\\sigma][A]^T\\end{gathered}",
+     "note": "**פיתוח:** מציבים (1-37) ב-(1-32): σ'_ij = e'_i · T'_j = (e'_i · e_r) σ_rs A_js.\n**דוגמה מהספר:** עבור σ_11 = 440, σ_22 = 532, σ_12 = 200 MPa מתקבל σ_1 = 691.2 MPa בזווית 51.5° ו-σ_2 = 280.8 MPa בזווית −38.5°.\n**מוסכמת סימנים:** פאה שהנורמל שלה בכיוון חיובי היא פאה חיובית. מאמץ חיובי על פאה חיובית פועל בכיוון +e_i, ועל פאה שלילית בכיוון −e_i.",
+     "key": "central"
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "title": "פרק 2 — עיבורים",
+   "blocks": [
+    {
+     "t": "h",
+     "md": "2-1 מבוא: תזכורת ממוצקים 1"
+    },
+    {
+     "t": "eq",
+     "label": "מתיחה ופיתול של מוט",
+     "tex": "\\begin{gathered}\\sigma = \\frac{F}{A} \\\\[3pt] \\tau = \\frac{T}{I_p}\\,r\\end{gathered}",
+     "note": "**פיתוח:** במתיחה הכוח מתחלק באחידות על החתך. בפיתול מוט עגול הגזירה גדלה ליניארית עם המרחק r מהמרכז, ו-I_p הוא מומנט האינרציה הפולרי."
+    },
+    {
+     "t": "h",
+     "md": "2-2 עיבור חד־צירי"
+    },
+    {
+     "t": "eq",
+     "label": "(2-1), (2-2) התארכות יחסית",
+     "tex": "\\frac{l-L}{L} = \\frac{n\\Delta x - n\\Delta X}{n\\Delta X} = \\frac{\\Delta x-\\Delta X}{\\Delta X} = \\frac{(\\Delta X + u_{i+1}-u_i)-\\Delta X}{\\Delta X} = \\frac{\\Delta u}{\\Delta X} \\equiv \\varepsilon",
+     "note": "**פיתוח:** המוט מחולק ל-n קטעים זהים, וכל קטע מתארך באותה מידה. אורך קטע אחרי העמסה הוא האורך המקורי ועוד הפרש ההזזות של קצותיו."
+    },
+    {
+     "t": "eq",
+     "label": "(2-3) עיבור בנקודה",
+     "tex": "\\varepsilon = \\lim_{\\Delta X\\to 0}\\frac{\\Delta u}{\\Delta X} = \\frac{du}{dX}",
+     "note": "**פיתוח:** כשהעומס משתנה לאורך המוט (למשל משקל עצמי), לוקחים קטעים קצרים כרצוננו."
+    },
+    {
+     "t": "eq",
+     "label": "(2-4) חוק הוק החד־ממדי",
+     "tex": "\\sigma = E\\,\\varepsilon"
+    },
+    {
+     "t": "h",
+     "md": "2-3 דפורמציה תלת־ממדית"
+    },
+    {
+     "t": "eq",
+     "label": "טור טיילור, סקלרי ווקטורי",
+     "tex": "\\begin{gathered}f(x+h) = f(x) + \\frac{df}{dx}h + \\frac{1}{2!}\\frac{d^2f}{dx^2}h^2 + \\dots \\\\[3pt] \\underline{u}(\\underline{x}+\\underline{A}) = \\underline{u}(\\underline{x}) + \\frac{\\partial\\underline{u}}{\\partial x_j}A_j + \\dots\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(2-5) הזזת נקודה סמוכה",
+     "tex": "\\underline{u}_Q = \\underline{u}_P + d\\underline{u} = \\underline{u}_P + \\left(\\frac{\\partial\\underline{u}}{\\partial x_j}\\right)_P A_j + \\dots"
+    },
+    {
+     "t": "eq",
+     "label": "(2-6) הזזה דרך שינוי הווקטור בין הנקודות",
+     "tex": "\\underline{u}_Q = \\underline{u}_P + \\underline{A}' - \\underline{A} = \\underline{u}_P + d\\underline{A}",
+     "note": "**פיתוח:** סוגרים משולש וקטורי מ-P ל-Q ל-Q' ול-P'."
+    },
+    {
+     "t": "eq",
+     "label": "(2-7), (2-8) גרדיאנט ההזזות משנה את הווקטור A",
+     "tex": "\\begin{gathered}d\\underline{u} = d\\underline{A} = \\left(\\frac{\\partial\\underline{u}}{\\partial x_j}\\right)_P A_j \\\\[3pt] \\Longleftrightarrow du_i = dA_i = \\frac{\\partial u_i}{\\partial x_j}A_j\\end{gathered}",
+     "note": "**פיתוח:** משווים בין (2-5) ל-(2-6), ומזניחים איברים מסדר גבוה כי הגרדיאנטים קטנים."
+    },
+    {
+     "t": "eq",
+     "label": "(2-9) פירוק הגרדיאנט לחלק סימטרי ולחלק אנטי־סימטרי",
+     "tex": "\\frac{\\partial u_i}{\\partial x_j} = \\underbrace{\\frac12\\left(\\frac{\\partial u_i}{\\partial x_j}+\\frac{\\partial u_j}{\\partial x_i}\\right)}_{\\varepsilon_{ij}=\\varepsilon_{ji}} + \\underbrace{\\frac12\\left(\\frac{\\partial u_i}{\\partial x_j}-\\frac{\\partial u_j}{\\partial x_i}\\right)}_{\\omega_{ij}=-\\omega_{ji}}",
+     "note": "**פיתוח:** מוסיפים ומחסירים את חצי הנגזרת המוחלפת. כל מטריצה היא סכום של חלק סימטרי וחלק אנטי־סימטרי.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(2-10) שתי התרומות לשינוי ב-A",
+     "tex": "dA_i = \\underbrace{\\varepsilon_{ij}A_j}_{dA_i^{(\\varepsilon)}} + \\underbrace{\\omega_{ij}A_j}_{dA_i^{(\\omega)}}"
+    },
+    {
+     "t": "h",
+     "md": "2-4 תרומת ω_ij: סיבוב גוף קשיח"
+    },
+    {
+     "t": "eq",
+     "label": "(2-11), (2-12) התרומה של ω בפירוט",
+     "tex": "\\begin{gathered}\\begin{aligned} dA_1^{(\\omega)} &= \\omega_{13}A_3 - \\omega_{21}A_2\\\\ dA_2^{(\\omega)} &= \\omega_{21}A_1 - \\omega_{32}A_3\\\\ dA_3^{(\\omega)} &= \\omega_{32}A_2 - \\omega_{13}A_1 \\end{aligned} \\\\[3pt] \\Longleftrightarrow d\\underline{A}^{(\\omega)} = \\begin{vmatrix}\\underline{e}_1&\\underline{e}_2&\\underline{e}_3\\\\ \\omega_{32}&\\omega_{13}&\\omega_{21}\\\\ A_1&A_2&A_3\\end{vmatrix}\\end{gathered}",
+     "note": "**פיתוח:** מציבים ω_ii = 0 ו-ω_ij = −ω_ji בסכום ω_ij A_j."
+    },
+    {
+     "t": "eq",
+     "label": "(2-13) סיבוב גוף קשיח",
+     "tex": "\\begin{gathered}d\\underline{A}^{(\\phi)} = d\\underline{\\phi}\\times\\underline{A} = \\begin{vmatrix}\\underline{e}_1&\\underline{e}_2&\\underline{e}_3\\\\ d\\phi_1&d\\phi_2&d\\phi_3\\\\ A_1&A_2&A_3\\end{vmatrix} \\\\[3pt] d\\underline{\\phi} = \\underline{\\omega}\\,dt\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(2-14) וקטור הסיבוב",
+     "tex": "d\\underline{\\phi} = \\omega_{32}\\underline{e}_1 + \\omega_{13}\\underline{e}_2 + \\omega_{21}\\underline{e}_3",
+     "note": "**פיתוח:** (2-12) ו-(2-13) זהות במבנה. מסקנה: ω_ij מתאר רק סיבוב קשיח ואינו קשור למאמצים."
+    },
+    {
+     "t": "eq",
+     "label": "דוגמת הדיסקה המסתובבת",
+     "tex": "d\\underline{\\phi}=d\\phi\\,\\underline{e}_3,\\quad \\underline{A}=A\\cos\\phi\\,\\underline{e}_1 + A\\sin\\phi\\,\\underline{e}_2 \\;\\Rightarrow\\; d\\underline{A} = A\\,d\\phi\\,(-\\sin\\phi\\,\\underline{e}_1 + \\cos\\phi\\,\\underline{e}_2)"
+    },
+    {
+     "t": "h",
+     "md": "2-5 תרומת ε_ij: טנזור העיבור"
+    },
+    {
+     "t": "eq",
+     "label": "(2-15) רכיבי טנזור העיבור",
+     "tex": "\\begin{gathered}\\begin{aligned} \\varepsilon_{11} &= u_{1,1}, & \\varepsilon_{12} &= \\tfrac12(u_{1,2}+u_{2,1})\\\\ \\varepsilon_{22} &= u_{2,2}, & \\varepsilon_{23} &= \\tfrac12(u_{2,3}+u_{3,2})\\\\ \\varepsilon_{33} &= u_{3,3}, & \\varepsilon_{31} &= \\tfrac12(u_{3,1}+u_{1,3}) \\end{aligned} \\\\[3pt] u_{i,j}\\equiv\\frac{\\partial u_i}{\\partial x_j}\\end{gathered}",
+     "note": "**פיתוח:** כותבים במפורש את החלק הסימטרי מ-(2-9).",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(2-16) שינוי ההזזה לאורך סיב מקביל ל-x_1",
+     "tex": "du_1 = u_{1,1}A_1,\\quad du_2 = u_{2,1}A_1,\\quad du_3 = u_{3,1}A_1",
+     "note": "**פיתוח:** מ-P ל-Q משתנה רק x_1, ולכן בפיתוח טיילור מופיעות רק נגזרות לפי x_1."
+    },
+    {
+     "t": "eq",
+     "label": "(2-17) משמעות ε_11: התארכות יחסית",
+     "tex": "\\begin{gathered}|\\underline{A}'| = \\sqrt{(A_1+du_1)^2 + du_2^2 + du_3^2} = A_1\\sqrt{1+2u_{1,1}+u_{1,1}^2+u_{2,1}^2+u_{3,1}^2} \\approx A_1\\sqrt{1+2u_{1,1}} \\approx A_1(1+u_{1,1}) \\\\[3pt] \\frac{|\\underline{A}'|-|\\underline{A}|}{|\\underline{A}|} = u_{1,1} = \\varepsilon_{11}\\end{gathered}",
+     "note": "**פיתוח:** מזניחים ריבועים של u_i,j ומפתחים את השורש לפי הבינום. ε_11 חיובי הוא התארכות יחסית של סיב שהיה מקביל ל-x_1, וערך שלילי הוא התקצרות.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(2-18) שני סיבים ניצבים אחרי הדפורמציה (ללא סיבוב קשיח)",
+     "tex": "\\begin{aligned} B'_1 &= (1+\\varepsilon_{11})B_1, & C'_1 &= \\varepsilon_{12}C_2\\\\ B'_2 &= \\varepsilon_{21}B_1, & C'_2 &= (1+\\varepsilon_{22})C_2\\\\ B'_3 &= \\varepsilon_{31}B_1, & C'_3 &= \\varepsilon_{32}C_2 \\end{aligned}",
+     "note": "**פיתוח:** dB_i = ε_ij B_j ו-dC_i = ε_ij C_j, כש-B = (B_1, 0, 0) ו-C = (0, C_2, 0)."
+    },
+    {
+     "t": "eq",
+     "label": "(2-19) משמעות ε_12: חצי מהקטנת הזווית הישרה",
+     "tex": "\\begin{gathered}\\underline{B}'\\cdot\\underline{C}' = \\big[(1+\\varepsilon_{11})\\varepsilon_{12} + \\varepsilon_{21}(1+\\varepsilon_{22}) + \\varepsilon_{31}\\varepsilon_{32}\\big]B_1C_2 = |\\underline{B}'||\\underline{C}'|\\cos\\phi \\\\[3pt] \\varepsilon_{12}+\\varepsilon_{21} = 2\\varepsilon_{12} \\approx \\cos\\phi = \\cos\\!\\left[\\tfrac{\\pi}{2}-(\\alpha+\\beta)\\right] = \\sin(\\alpha+\\beta) \\approx \\alpha+\\beta \\;\\;\\Rightarrow\\;\\; \\varepsilon_{12} = \\tfrac12(\\alpha+\\beta)\\end{gathered}",
+     "note": "**פיתוח:** מחשבים את המכפלה הסקלרית בשתי דרכים, קירוב |B'| ≈ (1 + ε_11)B_1 ו-|C'| ≈ (1 + ε_22)C_2, ומזניחים איברים מסדר שני ושלישי. באותו אופן 2ε_13 ו-2ε_23 הן הקטנות הזווית בין סיבים במישורים האחרים.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(2-20) משמעות ε_ii: שינוי נפח יחסי",
+     "tex": "\\begin{gathered}V' = a'b'c'\\,\\sin\\!\\left(\\tfrac{\\pi}{2}-2\\varepsilon_{12}\\right)\\cos\\delta \\approx (1+\\varepsilon_{11})(1+\\varepsilon_{22})(1+\\varepsilon_{33})\\,abc \\approx V(1+\\varepsilon_{11}+\\varepsilon_{22}+\\varepsilon_{33}) \\\\[3pt] \\frac{V'-V}{V} = \\varepsilon_{11}+\\varepsilon_{22}+\\varepsilon_{33} = \\varepsilon_{ii}\\end{gathered}",
+     "note": "**פיתוח:** הקוביה הופכת למקבילון. הסינוס והקוסינוס קרובים ל-1, ומזניחים מכפלות של עיבורים.",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "2-6 טרנספורמציה של עיבורים"
+    },
+    {
+     "t": "eq",
+     "label": "(2-21) עד (2-24) טרנספורמציה של רכיבי וקטור",
+     "tex": "\\begin{gathered}\\underline{u} = u_i\\underline{e}_i = u'_j\\underline{e}'_j \\\\[3pt] u_i = A_{ji}u'_j \\\\[3pt] u'_j = A_{jk}u_k \\\\[3pt] x_i = A_{ji}x'_j\\end{gathered}",
+     "note": "**פיתוח:** כופלים את שני האגפים סקלרית ב-e_i או ב-e'_j, ומשתמשים ב-A_ji = e'_j · e_i."
+    },
+    {
+     "t": "eq",
+     "label": "(2-25), (2-26), (2-27) חוק הטרנספורמציה של העיבורים",
+     "tex": "\\begin{gathered}\\varepsilon'_{ij} = \\frac12\\left(\\frac{\\partial u'_i}{\\partial x'_j}+\\frac{\\partial u'_j}{\\partial x'_i}\\right) = \\frac12\\left(A_{ik}A_{jl}\\frac{\\partial u_k}{\\partial x_l} + A_{jk}A_{il}\\frac{\\partial u_k}{\\partial x_l}\\right) = A_{ik}A_{jl}\\,\\varepsilon_{kl} \\\\[3pt] \\varepsilon'_{ij} = A_{ik}\\,\\varepsilon_{kl}\\,A^T_{lj} \\\\[3pt] \\Longleftrightarrow [\\varepsilon'] = [A][\\varepsilon][A]^T\\end{gathered}",
+     "note": "**פיתוח:** מציבים u'_i = A_ik u_k, גוזרים לפי כלל השרשרת עם ∂x_l/∂x'_j = A_jl, ומחליפים שמות של אינדקסים מסוכמים באיבר השני. זה אותו חוק כמו במאמצים (1-38).",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(2-28) טרנספורמציה דו־ממדית של עיבורים",
+     "tex": "\\begin{aligned} \\varepsilon'_{11} &= \\frac{\\varepsilon_{11}+\\varepsilon_{22}}{2} + \\frac{\\varepsilon_{11}-\\varepsilon_{22}}{2}\\cos2\\theta + \\varepsilon_{12}\\sin2\\theta\\\\ \\varepsilon'_{22} &= \\frac{\\varepsilon_{11}+\\varepsilon_{22}}{2} - \\frac{\\varepsilon_{11}-\\varepsilon_{22}}{2}\\cos2\\theta - \\varepsilon_{12}\\sin2\\theta\\\\ \\varepsilon'_{12} &= -\\frac{\\varepsilon_{11}-\\varepsilon_{22}}{2}\\sin2\\theta + \\varepsilon_{12}\\cos2\\theta \\end{aligned}",
+     "note": "**פיתוח:** מחליפים σ ב-ε ב-(1-33). אזהרה: עיבור הגזירה ההנדסי הוא γ_12 = 2ε_12, ובנוסחאות הטרנספורמציה חייבים להציב את ε_12 ולא את γ_12. כל נוסחאות המאמצים הראשיים והגזירה המקסימלית מפרק 1 תקפות גם לעיבורים.",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "2-7 שושנת עיבורים"
+    },
+    {
+     "t": "eq",
+     "label": "(2-29) שושנה 0°-45°-90°",
+     "tex": "\\begin{gathered}\\varepsilon_{45^\\circ} = \\varepsilon'_{11}(45^\\circ) = \\frac{\\varepsilon_{0^\\circ}+\\varepsilon_{90^\\circ}}{2} + \\frac{\\varepsilon_{0^\\circ}-\\varepsilon_{90^\\circ}}{2}\\cos90^\\circ + \\varepsilon_{12}\\sin90^\\circ \\\\[3pt] \\varepsilon_{11} = \\varepsilon_{0^\\circ} \\\\[3pt] \\varepsilon_{22} = \\varepsilon_{90^\\circ} \\\\[3pt] \\varepsilon_{12} = \\varepsilon_{45^\\circ} - \\frac{\\varepsilon_{0^\\circ}+\\varepsilon_{90^\\circ}}{2}\\end{gathered}",
+     "note": "**פיתוח:** מציבים θ = 0°, 45°, 90° בנוסחה הראשונה של (2-28).",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(2-30) שושנה 0°-60°-120°",
+     "tex": "\\begin{gathered}\\varepsilon_{11} = \\varepsilon_{0^\\circ} \\\\[3pt] \\varepsilon_{22} = \\frac{2(\\varepsilon_{60^\\circ}+\\varepsilon_{120^\\circ})-\\varepsilon_{0^\\circ}}{3} \\\\[3pt] \\varepsilon_{12} = \\frac{\\varepsilon_{60^\\circ}-\\varepsilon_{120^\\circ}}{\\sqrt3}\\end{gathered}",
+     "note": "**פיתוח:** מציבים θ = 60° (cos 120° = −1/2, sin 120° = √3/2) ו-θ = 120° (cos 240° = −1/2, sin 240° = −√3/2). הסכום נותן את ε_11 + ε_22, וההפרש נותן את ε_12.\nהערה: מדי העיבור מודבקים על משטח חיצוני חופשי, ולכן שם σ_33 = σ_32 = σ_31 = 0, כלומר מצב מאמצים מישורי.",
+     "key": "central"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "title": "פרק 3 — קשרי מאמץ-עיבור",
+   "blocks": [
+    {
+     "t": "h",
+     "md": "3-1 מבוא"
+    },
+    {
+     "t": "eq",
+     "label": "עיבור רוחבי במתיחה חד-צירית (פואסון)",
+     "tex": "\\varepsilon_{22} = \\varepsilon_{33} = -\\nu\\,\\varepsilon_{11} = -\\nu\\frac{\\sigma_{11}}{E}"
+    },
+    {
+     "t": "h",
+     "md": "3-2 חוק מאמץ-עיבור תלת-ממדי"
+    },
+    {
+     "t": "eq",
+     "label": "(3-1), (3-2) קשר ליניארי כללי",
+     "tex": "\\begin{gathered}\\sigma_{ij} = C_{ijkl}\\,\\varepsilon_{kl} \\\\[3pt] \\varepsilon_{ij} = S_{ijkl}\\,\\sigma_{kl} \\\\[3pt] [S] = [C]^{-1}\\end{gathered}",
+     "note": "C היא מטריצת הקשיחות ו-S מטריצת ההיענות. במקרה הכללי יש 9 × 9 = 81 קבועים. הסימטריה של σ ו-ε מורידה ל-6 × 6 = 36."
+    },
+    {
+     "t": "eq",
+     "label": "סימטריית מטריצת הקשיחות",
+     "tex": "\\begin{gathered}U = \\tfrac12\\sigma_{ij}\\varepsilon_{ij} \\\\[3pt] \\sigma_{ij}\\varepsilon_{ij} = \\sigma_{kl}\\varepsilon_{kl} \\;\\Rightarrow\\; C_{ijkl}\\varepsilon_{kl}\\varepsilon_{ij} = C_{klij}\\varepsilon_{ij}\\varepsilon_{kl} \\;\\Rightarrow\\; C_{ijkl} = C_{klij}\\end{gathered}",
+     "note": "**פיתוח:** האנרגיה היא סקלר, ולכן אפשר לכתוב אותה עם שמות אינדקסים שונים. אחרי הצבת (3-1) והחלפת סדר העיבורים מקבלים את הסימטריה. נשארים 21 קבועים, בחומר אורתוטרופי (3 מישורי סימטריה) 9, ובחומר איזוטרופי 2."
+    },
+    {
+     "t": "h",
+     "md": "3-3 חוק הוק התלת-ממדי"
+    },
+    {
+     "t": "eq",
+     "label": "(3-3) חוק הוק המורחב — עיבורים נורמליים",
+     "tex": "\\begin{aligned} \\varepsilon_{11} &= \\frac{\\sigma_{11}}{E} - \\nu\\frac{\\sigma_{22}}{E} - \\nu\\frac{\\sigma_{33}}{E} = \\frac1E\\big[\\sigma_{11}-\\nu(\\sigma_{22}+\\sigma_{33})\\big]\\\\ \\varepsilon_{22} &= \\frac1E\\big[\\sigma_{22}-\\nu(\\sigma_{11}+\\sigma_{33})\\big]\\\\ \\varepsilon_{33} &= \\frac1E\\big[\\sigma_{33}-\\nu(\\sigma_{11}+\\sigma_{22})\\big] \\end{aligned}",
+     "note": "**פיתוח:** סופרפוזיציה. מפעילים את σ_11, σ_22 ו-σ_33 בזה אחר זה. כל מאמץ נותן עיבור σ/E בכיוון שלו ועיבור −νσ/E בשני הכיוונים האחרים, ומחברים.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(3-3) חוק הוק המורחב — עיבורי גזירה",
+     "tex": "\\begin{gathered}\\varepsilon_{12} = \\frac{\\sigma_{12}}{2G} \\\\[3pt] \\varepsilon_{23} = \\frac{\\sigma_{23}}{2G} \\\\[3pt] \\varepsilon_{31} = \\frac{\\sigma_{31}}{2G}\\end{gathered}",
+     "note": "בחומר איזוטרופי מאמץ גזירה במישור אחד יוצר עיבור גזירה רק באותו מישור. זה ההרחבה של τ = Gγ, כי γ_12 = 2ε_12.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(3-4) הקשר בין E, ν ו-G",
+     "tex": "\\begin{gathered}\\varepsilon'_{12} = \\frac{\\sigma'_{12}}{2G} \\\\[3pt] \\varepsilon_{11}-\\varepsilon_{22} = \\frac{1+\\nu}{E}(\\sigma_{11}-\\sigma_{22}) \\\\[3pt] \\varepsilon'_{12} = \\frac{1+\\nu}{E}\\left[-\\frac{\\sigma_{11}-\\sigma_{22}}{2}\\sin2\\theta\\right] + \\frac{\\sigma_{12}}{2G}\\cos2\\theta \\;\\;\\Rightarrow\\;\\; \\frac{1+\\nu}{E} = \\frac{1}{2G} \\;\\;\\Rightarrow\\;\\; G = \\frac{E}{2(1+\\nu)}\\end{gathered}",
+     "note": "**פיתוח:** חוק הוק חייב להתקיים עם אותם קבועים בכל מערכת צירים, כי החומר איזוטרופי. כותבים את ε'_12 פעם מטרנספורמציית העיבורים (2-28) ופעם מחוק הוק עם σ'_12 מטרנספורמציית המאמצים (1-33). השוואת המקדם של sin 2θ נותנת את הקשר.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(3-5) חוק הוק בצורה קומפקטית",
+     "tex": "\\varepsilon_{ij} = \\frac{1+\\nu}{E}\\sigma_{ij} - \\frac{\\nu}{E}\\sigma_{kk}\\,\\delta_{ij}",
+     "note": "**פיתוח:** מצרפים את (3-3) ו-(3-4). למשל עבור i = j = 1 מקבלים (1 + ν)σ_11/E − ν(σ_11 + σ_22 + σ_33)/E. מסקנה: הכיוונים הראשיים של ε ושל σ זהים, כי כשהגזירה במאמצים מתאפסת (ו-δ_ij = 0) גם הגזירה בעיבורים מתאפסת.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(3-6), (3-7) חוק הוק ההפוך",
+     "tex": "\\sigma_{ij} = \\frac{E}{1+\\nu}\\left[\\varepsilon_{ij} + \\frac{\\nu}{1-2\\nu}\\varepsilon_{kk}\\,\\delta_{ij}\\right] = 2G\\,\\varepsilon_{ij} + \\lambda\\,\\varepsilon_{kk}\\,\\delta_{ij}",
+     "note": "**פיתוח:** לוקחים עקבה של (3-5): ε_kk = (1 − 2ν)σ_kk/E. מציבים σ_kk = Eε_kk/(1 − 2ν) בחזרה ב-(3-5) ומבודדים את σ_ij.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(3-8) מקדם לָמֶה",
+     "tex": "\\begin{gathered}\\lambda = \\frac{\\nu E}{(1+\\nu)(1-2\\nu)} \\\\[3pt] \\mu \\equiv G\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "מאמץ הידרוסטטי ומאמץ דביאטורי",
+     "tex": "\\begin{gathered}\\sigma_{ij} = -p\\,\\delta_{ij} \\;\\Rightarrow\\; \\frac{\\sigma_{ii}}{3} = -p \\\\[3pt] \\sigma_{ij} = \\frac{\\sigma_{kk}}{3}\\delta_{ij} + s_{ij} \\\\[3pt] \\begin{pmatrix}\\sigma&0&0\\\\0&0&0\\\\0&0&0\\end{pmatrix} = \\frac13\\begin{pmatrix}\\sigma&0&0\\\\0&\\sigma&0\\\\0&0&\\sigma\\end{pmatrix} + \\frac13\\begin{pmatrix}2\\sigma&0&0\\\\0&-\\sigma&0\\\\0&0&-\\sigma\\end{pmatrix}\\end{gathered}",
+     "note": "החלק ההידרוסטטי הוא שליש מהעקבה כפול מטריצת היחידה. החלק הדביאטורי s_ij הוא מה שנשאר."
+    },
+    {
+     "t": "eq",
+     "label": "(h) שינוי נפח לפי חוק הוק",
+     "tex": "\\frac{\\Delta V}{V} = \\varepsilon_{ii} = \\frac1E\\big[\\sigma_{ii}(1-2\\nu)\\big] = \\frac{3(1-2\\nu)}{E}\\left(\\frac{\\sigma_{ii}}{3}\\right)",
+     "note": "**פיתוח:** מחברים את שלוש המשוואות של (3-3)."
+    },
+    {
+     "t": "eq",
+     "label": "(3-9) מודול נפחי",
+     "tex": "K = \\frac{\\sigma_{ii}/3}{\\varepsilon_{ii}} = \\frac{\\sigma_{ii}}{3\\varepsilon_{ii}} = \\frac{E}{3(1-2\\nu)}",
+     "note": "**פיתוח:** K מוגדר כיחס בין החלק ההידרוסטטי של המאמץ לשינוי הנפח היחסי. מציבים את (h).",
+     "key": "central"
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "title": "פרק 4 — קריטריוני כשל",
+   "blocks": [
+    {
+     "t": "h",
+     "md": "4-2 קריטריוני כשל"
+    },
+    {
+     "t": "eq",
+     "label": "(4-1) מאמצים ראשיים במישור (σ_3 = 0)",
+     "tex": "\\sigma_{1,2} = \\tfrac12(\\sigma_{11}+\\sigma_{22}) \\pm \\left[\\left(\\tfrac12(\\sigma_{11}-\\sigma_{22})\\right)^2 + \\sigma_{12}^2\\right]^{1/2}",
+     "note": "**פיתוח:** זו (1-27). לפי קריטריון ראנקין (מאמץ נורמלי מקסימלי, לחומרים פריכים) יש כשל כש-|σ_1| או |σ_2| מגיע ל-σ_y. במישור σ_1–σ_2 התחום הבטוח הוא ריבוע."
+    },
+    {
+     "t": "eq",
+     "label": "(4-2) קריטריון טרסקה (גזירה מקסימלית) — עם τ_y",
+     "tex": "\\max\\left\\{\\pm\\frac{\\sigma_1-\\sigma_2}{2},\\; \\pm\\frac{\\sigma_2-\\sigma_3}{2},\\; \\pm\\frac{\\sigma_3-\\sigma_1}{2}\\right\\} = \\tau_y \\;\\Rightarrow\\; \\pm(\\sigma_1-\\sigma_2)=2\\tau_y,\\; \\pm(\\sigma_2-\\sigma_3)=2\\tau_y,\\; \\pm(\\sigma_3-\\sigma_1)=2\\tau_y",
+     "note": "**פיתוח:** הגזירה המקסימלית בנקודה היא חצי ההפרש בין המאמץ הראשי הגדול לקטן, (1-31) בהרחבה לתלת-ממד."
+    },
+    {
+     "t": "eq",
+     "label": "(4-3) קריטריון טרסקה — עם σ_y",
+     "tex": "\\begin{gathered}\\pm(\\sigma_1-\\sigma_2) = \\sigma_y \\\\[3pt] \\pm(\\sigma_2-\\sigma_3) = \\sigma_y \\\\[3pt] \\pm(\\sigma_3-\\sigma_1) = \\sigma_y \\\\[3pt] \\sigma_y = 2\\tau_y\\end{gathered}",
+     "note": "**פיתוח:** במתיחה חד-צירית הגזירה המקסימלית היא חצי ממאמץ המתיחה (σ = 2τ), ולכן ברגע הכניעה σ_y = 2τ_y. במישור σ_1–σ_2 התחום הבטוח הוא משושה.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "מאמץ שקול ומקדם ביטחון",
+     "tex": "\\begin{gathered}n = \\frac{\\sigma_y}{\\sigma_{eq}} \\\\[3pt] \\sigma_{eq}<\\sigma_y:\\ \\text{no yield},\\quad \\sigma_{eq}=\\sigma_y:\\ \\text{onset of yield},\\quad \\sigma_{eq}>\\sigma_y:\\ \\text{overload}\\end{gathered}",
+     "note": "**פיתוח:** מחליפים את σ_y בקריטריון ב-σ_eq, המאמץ השקול שהעומס הנוכחי יוצר. n > 1 אומר שאפשר להגדיל את העומס פי n.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(4-4) טנזור המאמצים הדביאטורי",
+     "tex": "\\begin{gathered}s_{ij} = \\sigma_{ij} - \\tfrac13\\delta_{ij}\\,\\sigma_{kk} \\\\[3pt] s_{11} = \\sigma_{11}-\\tfrac13(\\sigma_{11}+\\sigma_{22}+\\sigma_{33}),\\quad s_{22} = \\sigma_{22}-\\tfrac13\\sigma_{kk},\\quad s_{33} = \\sigma_{33}-\\tfrac13\\sigma_{kk},\\quad s_{12}=\\sigma_{12},\\ s_{23}=\\sigma_{23},\\ s_{31}=\\sigma_{31}\\end{gathered}",
+     "note": "**פיתוח:** מורידים מהמאמץ את החלק ההידרוסטטי, שלא גורם לכניעה פלסטית. מורידים אותו רק מהאלכסון, ולכן רכיבי הגזירה לא משתנים.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "אינווריאנטים של הטנזור הדביאטורי",
+     "tex": "\\begin{gathered}J_1 = s_{ii} = 0 \\\\[3pt] J_2 = \\tfrac12 s_{ij}s_{ij}\\end{gathered}",
+     "note": "**פיתוח:** J_1 = σ_kk − σ_kk = 0, ולכן הקריטריון נבנה על J_2."
+    },
+    {
+     "t": "eq",
+     "label": "(4-5) קריטריון פון מיזס",
+     "tex": "J_2 = \\text{const}"
+    },
+    {
+     "t": "eq",
+     "label": "(4-6), (4-7), (4-8) J_2 בשלוש צורות",
+     "tex": "\\begin{gathered}J_2 = \\tfrac12\\left(s_{11}^2+s_{22}^2+s_{33}^2\\right) + s_{12}^2+s_{23}^2+s_{31}^2 \\\\[3pt] J_2 = \\tfrac16\\left[(\\sigma_{11}-\\sigma_{22})^2+(\\sigma_{22}-\\sigma_{33})^2+(\\sigma_{33}-\\sigma_{11})^2\\right] + \\sigma_{12}^2+\\sigma_{23}^2+\\sigma_{31}^2 \\\\[3pt] J_2 = \\tfrac16\\left[(\\sigma_1-\\sigma_2)^2+(\\sigma_2-\\sigma_3)^2+(\\sigma_3-\\sigma_1)^2\\right]\\end{gathered}",
+     "note": "**פיתוח:** פותחים את ½ s_ij s_ij, כשכל רכיב גזירה מופיע פעמיים (s_12 ו-s_21). מציבים את (4-4), ובצירים ראשיים אין גזירה. הערה: ב-(4-7) בספר יש שגיאת הקלדה (חזקה 3 באיבר השני), והצורה הנכונה היא זו שלמעלה."
+    },
+    {
+     "t": "eq",
+     "label": "(4-9) ערך הקבוע ממתיחה חד-צירית",
+     "tex": "J_2 = \\tfrac16\\left[(\\sigma_y-0)^2+(0-0)^2+(0-\\sigma_y)^2\\right] = \\tfrac13\\sigma_y^2 = \\text{const}"
+    },
+    {
+     "t": "eq",
+     "label": "(4-10), (4-11) מאמץ שקול לפי פון מיזס בתלת-ממד",
+     "tex": "\\begin{gathered}\\sigma_{eq}^2 = \\tfrac12\\left[(\\sigma_{11}-\\sigma_{22})^2+(\\sigma_{22}-\\sigma_{33})^2+(\\sigma_{33}-\\sigma_{11})^2\\right] + 3\\left(\\sigma_{12}^2+\\sigma_{23}^2+\\sigma_{31}^2\\right) \\\\[3pt] \\sigma_{eq}^2 = \\tfrac12\\left[(\\sigma_1-\\sigma_2)^2+(\\sigma_2-\\sigma_3)^2+(\\sigma_3-\\sigma_1)^2\\right]\\end{gathered}",
+     "note": "**פיתוח:** משווים את J_2 ל-σ_eq²/3 ומכפילים ב-3.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(4-12), (4-13) פון מיזס במאמץ מישורי",
+     "tex": "\\begin{gathered}\\sigma_{eq}^2 = \\sigma_{11}^2 + \\sigma_{22}^2 - \\sigma_{11}\\sigma_{22} + 3\\sigma_{12}^2 \\\\[3pt] \\sigma_{eq}^2 = \\sigma_1^2 + \\sigma_2^2 - \\sigma_1\\sigma_2\\end{gathered}",
+     "note": "**פיתוח:** מציבים σ_33 = σ_23 = σ_31 = 0 ב-(4-10) ופותחים את הריבועים. במישור σ_1–σ_2 זו אליפסה הנוטה ב-45°.",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "4-3 אנרגיית עיבורים אלסטית"
+    },
+    {
+     "t": "eq",
+     "label": "אנרגיה ליחידת נפח במתיחה ובגזירה",
+     "tex": "\\begin{gathered}dW = \\tfrac12(\\sigma_{11}dx_2dx_3)(\\varepsilon_{11}dx_1) \\Rightarrow dU = \\tfrac12\\sigma_{11}\\varepsilon_{11} \\\\[3pt] dW = \\tfrac12(\\sigma_{12}dx_1dx_3)(2\\varepsilon_{12}dx_2) \\Rightarrow dU = \\sigma_{12}\\varepsilon_{12}\\end{gathered}",
+     "note": "**פיתוח:** העבודה היא השטח מתחת לקו ההעמסה הליניארי, כלומר חצי כוח כפול תזוזה, מחולקת בנפח. בגזירה התזוזה של הפאה העליונה היא 2ε_12 dx_2."
+    },
+    {
+     "t": "eq",
+     "label": "(4-14) אנרגיית עיבורים כללית ליחידת נפח",
+     "tex": "dU = \\tfrac12\\left(\\sigma_{11}\\varepsilon_{11}+\\sigma_{22}\\varepsilon_{22}+\\sigma_{33}\\varepsilon_{33}\\right) + \\sigma_{12}\\varepsilon_{12}+\\sigma_{23}\\varepsilon_{23}+\\sigma_{31}\\varepsilon_{31} = \\tfrac12\\sigma_{ij}\\varepsilon_{ij}",
+     "note": "**פיתוח:** המערכת משמרת, ולכן סדר ההעמסה לא משנה, ואפשר לחבר את העבודות. כוח בכיוון אחד לא עושה עבודה על תזוזות בכיוונים אחרים."
+    },
+    {
+     "t": "eq",
+     "label": "(4-15), (4-16), (4-17) פירוק לאנרגיית שינוי נפח ואנרגיית שינוי צורה",
+     "tex": "\\begin{gathered}dU = dU_v + dU_d \\\\[3pt] dU_v = \\frac{1-2\\nu}{6E}(\\sigma_{ii})^2 \\\\[3pt] dU_d = \\frac{1}{12G}\\left[(\\sigma_{11}-\\sigma_{22})^2+(\\sigma_{22}-\\sigma_{33})^2+(\\sigma_{33}-\\sigma_{11})^2+6\\left(\\sigma_{12}^2+\\sigma_{23}^2+\\sigma_{31}^2\\right)\\right]\\end{gathered}",
+     "note": "**פיתוח:** החלק ההידרוסטטי (σ_kk/3) כפול שינוי הנפח (3(1 − 2ν)/E · σ_kk/3), חלקי 2, נותן את dU_v. החלק הדביאטורי עם חוק הוק נותן את dU_d = s_ij s_ij/(4G)."
+    },
+    {
+     "t": "eq",
+     "label": "(4-18) הקשר האנרגטי של פון מיזס",
+     "tex": "dU_d = \\frac{J_2}{2G} = \\frac{\\sigma_y^2}{6G}",
+     "note": "**פיתוח:** משווים את (4-17) ל-(4-7). פון מיזס אומר שהכשל מתחיל כשאנרגיית שינוי הצורה מגיעה לערך קריטי."
+    },
+    {
+     "t": "h",
+     "md": "4-4 השוואה בין הקריטריונים"
+    },
+    {
+     "t": "eq",
+     "label": "גזירה טהורה",
+     "tex": "\\begin{gathered}\\text{Tresca: } \\tau_y = \\frac{\\sigma_y}{2} \\\\[3pt] \\text{von Mises: } 3\\tau_y^2 = \\sigma_y^2 \\Rightarrow \\tau_y = \\frac{\\sigma_y}{\\sqrt3}\\end{gathered}",
+     "note": "**פיתוח:** הטנזור הוא σ_12 = τ בלבד. לפי טרסקה σ_1 = τ ו-σ_2 = −τ, ולפי פון מיזס מציבים ב-(4-12)."
+    },
+    {
+     "t": "eq",
+     "label": "(4-19), (4-20) כפיפה וגזירה (σ_11 = σ, σ_12 = τ)",
+     "tex": "\\begin{gathered}\\sigma_{1,2} = \\frac{\\sigma}{2} \\pm \\sqrt{\\left(\\frac{\\sigma}{2}\\right)^2+\\tau^2} \\\\[3pt] \\text{Tresca: } \\sigma_1-\\sigma_2 = \\sigma_y \\Rightarrow \\sigma_y = \\sqrt{\\sigma^2+4\\tau^2} \\\\[3pt] \\text{von Mises: } \\sigma_y = \\sqrt{\\sigma^2+3\\tau^2}\\end{gathered}",
+     "note": "**פיתוח:** σ_1 > 0 > σ_2 ו-σ_3 = 0, ולכן ההפרש הגדול הוא σ_1 − σ_2. לפון מיזס מציבים ב-(4-12). ההפרש המקסימלי בין הקריטריונים הוא כ-15%.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "מיכל דק דופן בלחץ פנימי",
+     "tex": "\\begin{gathered}F_1 = \\int_0^{\\pi/2} 2\\pi R^2 p\\sin\\theta\\cos\\theta\\,d\\theta = \\pi R^2 p = 2\\pi R t\\,\\sigma_1 \\;\\Rightarrow\\; \\sigma_1 = \\frac{pR}{2t} \\\\[3pt] F_2 = 2Rp = 2t\\,\\sigma_2 \\;\\Rightarrow\\; \\sigma_2 = \\frac{pR}{t}\\end{gathered}",
+     "note": "**פיתוח:** σ_1 (אורכי בגליל, ובכל כיוון בכדור) מאיזון הכוח האנכי על חצי כדור. הכוח שווה ללחץ כפול שטח ההיטל πR². σ_2 (היקפי בגליל) מאיזון חצי גליל באורך יחידה.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "לחץ הכשל של מיכל גלילי עם כיפות",
+     "tex": "\\begin{gathered}\\text{Tresca: } p_y = \\frac{t}{R}\\sigma_y\\ \\text{(cylinder)},\\quad p_y = \\frac{2t}{R}\\sigma_y\\ \\text{(caps)}; \\\\[3pt] \\text{von Mises: } p_y = \\frac{2}{\\sqrt3}\\frac{t}{R}\\sigma_y = 1.155\\frac{t}{R}\\sigma_y\\ \\text{(cylinder)},\\quad p_y = \\frac{2t}{R}\\sigma_y\\ \\text{(caps)}\\end{gathered}",
+     "note": "**פיתוח:** בגליל σ_2 = pR/t, σ_1 = pR/(2t), σ_3 = 0. לפי טרסקה σ_2 − 0 = σ_y. לפי פון מיזס σ_1² + σ_2² − σ_1σ_2 = (3/4)(pR/t)². הכשל מתחיל בחלק הגלילי בשני הקריטריונים."
+    },
+    {
+     "t": "eq",
+     "label": "הספק, מומנט פיתול וכוחות שרשרת (דוגמת הציר)",
+     "tex": "\\begin{gathered}H = T\\omega = 2\\pi f\\,T \\\\[3pt] P = \\frac{2T}{D} \\\\[3pt] M = \\sqrt{M_y^2+M_z^2} \\\\[3pt] \\sigma_{11} = \\frac{Mr}{I},\\ I=\\frac{\\pi r^4}{4} \\\\[3pt] \\tau = \\frac{Tr}{I_p},\\ I_p = \\frac{\\pi r^4}{2}\\end{gathered}",
+     "note": "**פיתוח:** בחתך עגול כל כיוון הוא ראשי, ולכן מחברים וקטורית את מומנטי הכפיפה בשני המישורים. בחתך המסוכן מציבים ב-(4-20)."
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "title": "פרק 5 — מאמצים נורמליים בכפיפה",
+   "blocks": [
+    {
+     "t": "h",
+     "md": "5-2 כפיפה משופעת"
+    },
+    {
+     "t": "eq",
+     "label": "(5-1) עד (5-4) העומסים השקולים בחתך",
+     "tex": "\\begin{gathered}\\underline{R} = R_1\\underline{e}_1 + R_2\\underline{e}_2 + R_3\\underline{e}_3 \\\\[3pt] \\underline{M} = M_1\\underline{e}_1 + M_2\\underline{e}_2 + M_3\\underline{e}_3 \\\\[3pt] \\underline{R} = N_1\\underline{e}_1 \\\\[3pt] \\underline{M} = M_2\\underline{e}_2 + M_3\\underline{e}_3\\end{gathered}",
+     "note": "R_1 = N_1 הוא כוח צירי, R_2 ו-R_3 (V_2, V_3) הם כוחות גזירה, M_1 הוא מומנט פיתול, ו-M_2, M_3 הם מומנטי כפיפה. בפרק הזה רק N_1, M_2 ו-M_3 יוצרים את σ_11."
+    },
+    {
+     "t": "eq",
+     "label": "הנחות",
+     "tex": "\\sigma_{22}\\approx\\sigma_{33}\\approx0 \\;\\Rightarrow\\; \\sigma_{11} = E\\,\\varepsilon_{11}",
+     "note": "בנוסף, הנחת אוילר-ברנולי: חתך מישורי וניצב לציר נשאר מישורי וניצב לציר אחרי הכפיפה."
+    },
+    {
+     "t": "eq",
+     "label": "(5-5), (5-6) פילוג ליניארי של העיבור והמאמץ",
+     "tex": "\\begin{gathered}\\varepsilon_{11} = a_0 + a_2x_2 + a_3x_3 \\\\[3pt] \\sigma_{11} = E(a_0 + a_2x_2 + a_3x_3)\\end{gathered}",
+     "note": "**פיתוח:** חתך שנשאר מישורי פירושו עיבור צירי שהוא פונקציה ליניארית של מיקום הנקודה בחתך."
+    },
+    {
+     "t": "eq",
+     "label": "(5-7) מרכז הכובד",
+     "tex": "\\begin{gathered}\\bar{x}_2 = \\frac1A\\int_A x_2\\,dA \\\\[3pt] \\bar{x}_3 = \\frac1A\\int_A x_3\\,dA\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(5-8), (5-9) הכוח הצירי",
+     "tex": "N_1 = \\int_A\\sigma_{11}dA = Ea_0A + Ea_2\\int_A x_2dA + Ea_3\\int_A x_3dA \\;\\Rightarrow\\; a_0 = \\frac{N_1}{EA}",
+     "note": "**פיתוח:** כשראשית הצירים במרכז הכובד, המומנט הראשון של השטח מתאפס."
+    },
+    {
+     "t": "eq",
+     "label": "(5-10), (5-11) המומנט השקול",
+     "tex": "\\begin{gathered}\\underline{M} = \\int_A \\underline{r}\\times\\sigma_{11}\\underline{e}_1\\,dA \\\\[3pt] \\underline{r} = x_2\\underline{e}_2 + x_3\\underline{e}_3 \\\\[3pt] \\underline{M} = E\\left[a_0\\!\\int x_3dA + a_2\\!\\int x_2x_3dA + a_3\\!\\int x_3^2dA\\right]\\underline{e}_2 - E\\left[a_0\\!\\int x_2dA + a_2\\!\\int x_2^2dA + a_3\\!\\int x_2x_3dA\\right]\\underline{e}_3\\end{gathered}",
+     "note": "**פיתוח:** e_2 × e_1 = −e_3 ו-e_3 × e_1 = e_2."
+    },
+    {
+     "t": "eq",
+     "label": "(5-12) מומנטי אינרציה ומכפלת אינרציה",
+     "tex": "\\begin{gathered}I_{22} = \\int_A x_2^2dA \\\\[3pt] I_{33} = \\int_A x_3^2dA \\\\[3pt] I_{23} = \\int_A x_2x_3dA\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(5-13), (5-14), (5-15) המקדמים a_2 ו-a_3",
+     "tex": "\\begin{gathered}\\underline{M} = E(a_2I_{23} + a_3I_{33})\\underline{e}_2 - E(a_2I_{22} + a_3I_{23})\\underline{e}_3 \\quad\\Rightarrow\\quad \\begin{pmatrix}M_2/E\\\\-M_3/E\\end{pmatrix} = \\begin{pmatrix}I_{23}&I_{33}\\\\I_{22}&I_{23}\\end{pmatrix}\\begin{pmatrix}a_2\\\\a_3\\end{pmatrix} \\\\[3pt] a_2 = \\frac1E\\,\\frac{M_2I_{23} + M_3I_{33}}{I_{23}^2 - I_{22}I_{33}} \\\\[3pt] a_3 = -\\frac1E\\,\\frac{M_3I_{23} + M_2I_{22}}{I_{23}^2 - I_{22}I_{33}}\\end{gathered}",
+     "note": "**פיתוח:** מציבים את (5-12) ב-(5-11) ופותרים מערכת של שתי משוואות בכלל קרמר."
+    },
+    {
+     "t": "eq",
+     "label": "(5-16) נוסחת הכפיפה המשופעת (סימון טנזוריאלי)",
+     "tex": "\\sigma_{11} = \\frac{N_1}{A} + \\frac{(M_2I_{22} + M_3I_{23})x_3 - (M_3I_{33} + M_2I_{23})x_2}{I_{22}I_{33} - I_{23}^2}",
+     "note": "**פיתוח:** מציבים את a_0, a_2 ו-a_3 ב-(5-6). הצירים עוברים במרכז הכובד.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(5-17), (5-18) הסימון ההנדסי",
+     "tex": "\\begin{gathered}I_{zz} = \\int_A y^2dA = I_{22} \\\\[3pt] I_{yy} = \\int_A z^2dA = I_{33} \\\\[3pt] I_{yz} = I_{23} \\\\[3pt] \\sigma_{11} = \\frac{N_1}{A} + \\frac{(M_yI_{zz} + M_zI_{yz})z - (M_zI_{yy} + M_yI_{yz})y}{I_{yy}I_{zz} - I_{yz}^2}\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(5-19), (5-20), (5-21) כפיפה בצירים ראשיים",
+     "tex": "\\begin{gathered}\\sigma_{11} = \\frac{N_1}{A} + \\frac{M_2}{I_{33}}x_3 - \\frac{M_3}{I_{22}}x_2 \\\\[3pt] \\sigma_{11} = \\frac{N_1}{A} + \\frac{M_y}{I_{yy}}z - \\frac{M_z}{I_{zz}}y \\\\[3pt] \\sigma_{11} = -\\frac{M_z}{I_{zz}}y\\end{gathered}",
+     "note": "**פיתוח:** בצירים ראשיים I_23 = 0. הנוסחה האחרונה היא כפיפה ישרה בלי כוח צירי.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(5-22), (5-23) הציר הניטרלי",
+     "tex": "\\begin{gathered}\\frac{N_1}{A} + \\frac{(M_2I_{22} + M_3I_{23})x_3 - (M_3I_{33} + M_2I_{23})x_2}{I_{22}I_{33} - I_{23}^2} = 0 \\\\[3pt] \\frac{N_1}{A} + \\frac{M_2}{I_{33}}x_3 - \\frac{M_3}{I_{22}}x_2 = 0\\end{gathered}",
+     "note": "**פיתוח:** מציבים σ_11 = 0. בלי כוח צירי הציר עובר במרכז הכובד. המאמץ המקסימלי נמצא בנקודה הרחוקה ביותר מהציר הניטרלי.",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "5-3 מומנטי אינרציה של החתך"
+    },
+    {
+     "t": "eq",
+     "label": "(5-24), (5-25) מומנט האינרציה כטנזור",
+     "tex": "\\begin{gathered}I_{ij} = \\int_A x_ix_j\\,dA \\\\[3pt] x'_ix'_j = A_{il}A_{jk}\\,x_lx_k\\end{gathered}",
+     "note": "**פיתוח:** כופלים x'_j = A_jk x_k ב-x'_i = A_il x_l. זה אותו חוק טרנספורמציה כמו (1-38), ולכן I_ij הוא טנזור סימטרי מסדר שני. בחתך x_1 = 0, ולכן ה-1 הוא כיוון ראשי עם I_11 = 0."
+    },
+    {
+     "t": "eq",
+     "label": "(5-26) טרנספורמציה בסיבוב",
+     "tex": "\\begin{aligned} I'_{22} &= \\frac{I_{22}+I_{33}}{2} + \\frac{I_{22}-I_{33}}{2}\\cos2\\theta + I_{23}\\sin2\\theta\\\\ I'_{33} &= \\frac{I_{22}+I_{33}}{2} - \\frac{I_{22}-I_{33}}{2}\\cos2\\theta - I_{23}\\sin2\\theta\\\\ I'_{23} &= -\\frac{I_{22}-I_{33}}{2}\\sin2\\theta + I_{23}\\cos2\\theta \\end{aligned}",
+     "note": "**פיתוח:** (1-33) עם החלפת אינדקסים 1→2 ו-2→3."
+    },
+    {
+     "t": "eq",
+     "label": "(5-27), (5-28) מומנטי אינרציה ראשיים וכיווניהם",
+     "tex": "\\begin{gathered}I_{2,3} = \\frac{I_{22}+I_{33}}{2} \\pm \\left[\\left(\\frac{I_{22}-I_{33}}{2}\\right)^2 + I_{23}^2\\right]^{1/2} \\\\[3pt] \\tan2\\theta = \\frac{2I_{23}}{I_{22}-I_{33}}\\end{gathered}",
+     "note": "**פיתוח:** (1-27) ו-(1-25). ציר סימטריה והציר הניצב לו הם צירים ראשיים, כי שני אלמנטי שטח סימטריים מבטלים זה את זה ב-I_23.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(5-29), (5-30) משפט שטיינר (הזזה מקבילה)",
+     "tex": "\\begin{gathered}\\tilde{x}_2 = x'_2 - \\bar{x}_2,\\quad \\tilde{x}_3 = x'_3 - \\bar{x}_3 \\\\[3pt] I_{22} = \\int(x'_2-\\bar{x}_2)^2dA = I'_{22} - 2\\bar{x}_2\\!\\int x'_2dA + \\bar{x}_2^2A \\\\[3pt] I_{22} = I'_{22} + \\tilde{x}_2^2A \\\\[3pt] I_{33} = I'_{33} + \\tilde{x}_3^2A \\\\[3pt] I_{23} = I'_{23} + \\tilde{x}_2\\tilde{x}_3A\\end{gathered}",
+     "note": "**פיתוח:** הצירים עם התג עוברים במרכז הכובד, ולכן האיבר האמצעי מתאפס. x̃ היא הקואורדינטה של ראשית המערכת הכללית במערכת העצמית של השטח.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "מומנטי אינרציה של מלבן a×b סביב מרכזו",
+     "tex": "\\begin{gathered}I_{22} = \\int_{-a/2}^{a/2}x_2^2\\,b\\,dx_2 = \\frac{ba^3}{12} \\\\[3pt] I_{33} = \\int_{-b/2}^{b/2}x_3^2\\,a\\,dx_3 = \\frac{ab^3}{12} \\\\[3pt] I_{23} = 0\\end{gathered}",
+     "note": "**פיתוח:** הצלע המקבילה לציר שעליו מחשבים את המרחק מופיעה בחזקה שלישית.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "דוגמת חתך L דק דופן (צלעות 2a ו-a, עובי t)",
+     "tex": "\\begin{gathered}\\bar{x}_2 = \\frac{2a}{3},\\ \\bar{x}_3 = \\frac{a}{6}; \\\\[3pt] I_{22} = \\tfrac43a^3t \\\\[3pt] I_{33} = \\tfrac14a^3t \\\\[3pt] I_{23} = \\tfrac13a^3t\\end{gathered}",
+     "note": "**פיתוח:** שטיינר לכל צלע, כשבחתך דק דופן מזניחים את t³ מול a³."
+    },
+    {
+     "t": "eq",
+     "label": "כפיפה משופעת בדוגמה (קורה מלבנית a×2a)",
+     "tex": "\\begin{gathered}\\underline{M} = 2ql^2\\underline{e}_2 - 4ql^2\\underline{e}_3 \\;\\Rightarrow\\; 2x_3 + x_2 = 0,\\quad \\tan\\beta = -\\tfrac12,\\ \\beta = 153.4^\\circ \\\\[3pt] \\sigma_{\\max} = \\pm\\frac{12ql^2}{a^3}\\end{gathered}"
+    },
+    {
+     "t": "h",
+     "md": "5-4 העמסה אקסצנטרית"
+    },
+    {
+     "t": "eq",
+     "label": "(5-31) כוח צירי אקסצנטרי",
+     "tex": "N_1 = F,\\quad M_2 = Fz_0,\\quad M_3 = -Fy_0 \\;\\Rightarrow\\; \\sigma_{11} = \\frac{F}{A} - \\frac{M_3y}{I_{22}} + \\frac{M_2z}{I_{33}} = \\frac{F}{A}\\left(1 + \\frac{Ay_0}{I_{22}}y + \\frac{Az_0}{I_{33}}z\\right)",
+     "note": "**פיתוח:** מוסיפים במרכז הכובד שני כוחות F הפוכים. מתקבלים כוח צירי במרכז הכובד ושני מומנטים, ומציבים ב-(5-19).",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "5-5 כפיפה של קורה הטרוגנית"
+    },
+    {
+     "t": "eq",
+     "label": "(5-32) מאמץ בכל חומר",
+     "tex": "\\sigma_{11}^{(i)} = E^{(i)}(a_0 + a_2x_2 + a_3x_3)",
+     "note": "**פיתוח:** העיבור (5-5) רציף בכל החתך, אבל המאמץ קופץ בין חומרים כי E שונה."
+    },
+    {
+     "t": "eq",
+     "label": "(5-33), (5-34) מרכז כובד של כל חומר ושל שטח מורכב",
+     "tex": "\\begin{gathered}\\bar{x}_2^{(i)} = \\frac{1}{A^{(i)}}\\int_{A^{(i)}}x_2dA \\\\[3pt] \\bar{x}_2 = \\frac{A^{(1)}\\bar{x}_2^{(1)} + A^{(2)}\\bar{x}_2^{(2)} + \\dots}{A^{(1)} + A^{(2)} + \\dots}\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(5-35) עד (5-38) מרכז כובד משוקלל",
+     "tex": "\\begin{gathered}\\bar{x}_2 = \\frac{E^{(1)}A^{(1)}\\bar{x}_2^{(1)} + E^{(2)}A^{(2)}\\bar{x}_2^{(2)} + \\dots}{E^{(1)}A^{(1)} + E^{(2)}A^{(2)} + \\dots} \\\\[3pt] n_i = \\frac{E^{(i)}}{E_0} \\\\[3pt] \\bar{x}_2 = \\frac{n_1A^{(1)}\\bar{x}_2^{(1)} + n_2A^{(2)}\\bar{x}_2^{(2)} + \\dots}{\\bar{A}} \\\\[3pt] \\bar{A} = n_1A^{(1)} + n_2A^{(2)} + \\dots\\end{gathered}",
+     "note": "אותה נוסחה עם x_3."
+    },
+    {
+     "t": "eq",
+     "label": "(5-39), (5-40), (5-41) הכוח הצירי בקורה הטרוגנית",
+     "tex": "N_1 = \\sum_i\\int_{A^{(i)}}E^{(i)}(a_0+a_2x_2+a_3x_3)\\,dA = (a_0 + a_2\\bar{x}_2 + a_3\\bar{x}_3)E_0\\bar{A} \\;\\Rightarrow\\; a_0 = \\frac{N_1}{E_0\\bar{A}}",
+     "note": "**פיתוח:** ראשית הצירים נקבעת במרכז הכובד המשוקלל."
+    },
+    {
+     "t": "eq",
+     "label": "(5-42) עד (5-45) המומנט בקורה הטרוגנית",
+     "tex": "\\begin{gathered}I_{23}^{(i)} = \\int_{A^{(i)}}x_2x_3dA, \\quad I_{33}^{(i)} = \\int_{A^{(i)}}x_3^2dA \\\\[3pt] \\bar{I}_{23} = \\sum n_iI_{23}^{(i)},\\ \\bar{I}_{33} = \\sum n_iI_{33}^{(i)},\\ \\bar{I}_{22} = \\sum n_iI_{22}^{(i)} \\\\[3pt] M_2 = a_2E_0\\bar{I}_{23} + a_3E_0\\bar{I}_{33} \\\\[3pt] -M_3 = a_2E_0\\bar{I}_{22} + a_3E_0\\bar{I}_{23}\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(5-46) נוסחת הכפיפה לקורה הטרוגנית",
+     "tex": "\\sigma_{11}^{(i)} = n_i\\left[\\frac{N_1}{\\bar{A}} + \\frac{(M_2\\bar{I}_{22} + M_3\\bar{I}_{23})x_3 - (M_3\\bar{I}_{33} + M_2\\bar{I}_{23})x_2}{\\bar{I}_{22}\\bar{I}_{33} - \\bar{I}_{23}^2}\\right]",
+     "note": "**פיתוח:** אותו פתרון כמו (5-15), עם התכונות המשוקללות, ומכפילים ב-E^(i) = n_i E_0. הגדלים עם הקו העליון הם של החתך המשוקלל.",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "5-6 מאמצים פלסטיים בכפיפה"
+    },
+    {
+     "t": "text",
+     "md": "הנחות: חומר אלסטי-פלסטי אידיאלי (σ לא עולה מעבר ל-σ_y), חתכים מישוריים נשארים מישוריים, ושיווי משקל נשמר."
+    },
+    {
+     "t": "eq",
+     "label": "(a), (b) מומנט תחילת הכניעה ומומנט ההרס של מלבן b × 2c",
+     "tex": "\\begin{gathered}M_y = \\frac{I\\sigma_y}{c} = \\frac{b(2c)^3}{12c}\\sigma_y = \\tfrac23bc^2\\sigma_y \\\\[3pt] M_0 = (bc\\,\\sigma_y)\\,c = bc^2\\sigma_y \\\\[3pt] \\frac{M_0}{M_y} = 1.5\\end{gathered}",
+     "note": "**פיתוח:** M_y מנוסחת הכפיפה כשהסיב הקיצוני מגיע ל-σ_y. M_0 הוא כוח σ_y·bc בכל חצי, בזרוע c/2 מהציר הניטרלי, כפול 2.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(5-47), (5-48), (5-49) עקמומיות בתחום האלסטי",
+     "tex": "\\begin{gathered}\\kappa = \\frac1R = \\frac{M}{EI_{22}} = -\\frac{\\sigma}{Ex_2} = -\\frac{\\varepsilon}{x_2} \\\\[3pt] \\kappa_y = \\frac{M_y}{EI_{22}} = \\frac{\\varepsilon_y}{c} \\\\[3pt] \\frac{M}{M_y} = \\frac{\\kappa}{\\kappa_y}\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(c), (d), (5-50) המומנט בתחום האלסטו-פלסטי",
+     "tex": "M = 2b\\left[\\int_0^h\\frac{\\sigma_y}{h}x_2^2\\,dx_2 + \\int_h^c\\sigma_yx_2\\,dx_2\\right] = bc^2\\left[1 - \\frac13\\left(\\frac{h}{c}\\right)^2\\right]\\sigma_y \\;\\Rightarrow\\; \\frac{M}{M_y} = \\frac32\\left[1 - \\frac13\\left(\\frac hc\\right)^2\\right]",
+     "note": "**פיתוח:** בגרעין האלסטי (|x_2| < h) המאמץ ליניארי, ובשכבות הפלסטיות הוא σ_y. h הוא חצי גובה הגרעין האלסטי."
+    },
+    {
+     "t": "eq",
+     "label": "(e), (5-51) קשר מומנט-עקמומיות",
+     "tex": "\\begin{gathered}\\varepsilon_y = c\\,\\kappa_y = h\\,\\kappa \\;\\Rightarrow\\; \\frac hc = \\frac{\\kappa_y}{\\kappa} \\\\[3pt] \\frac{M}{M_y} = \\frac32\\left[1 - \\frac13\\left(\\frac{\\kappa_y}{\\kappa}\\right)^2\\right]\\end{gathered}",
+     "note": "**פיתוח:** בגבול הגרעין האלסטי העיבור הוא ε_y. כש-κ שואף לאינסוף, M שואף ל-1.5M_y = M_0."
+    },
+    {
+     "t": "eq",
+     "label": "ציר ניטרלי במצב הרס בחתך עם ציר סימטריה אחד",
+     "note": "הציר הניטרלי מחלק את החתך לשני חלקים שווים בשטח, כי בכפיפה טהורה סכום הכוחות הוא אפס והמאמץ אחיד (±σ_y). בדוגמת חתך T (t = 0.1a): c = a/4 + t/4 = 0.275a ו-M_0 = 0.105a³σ_y. בקירוב דק דופן c = 0.25a ו-M_0 = 0.106a³σ_y."
+    },
+    {
+     "t": "eq",
+     "label": "הרס פלסטי תחת כוח צירי ומומנט (מלבן b×h)",
+     "tex": "\\begin{gathered}N_0 = bh\\sigma_y \\\\[3pt] M_0 = \\tfrac14bh^2\\sigma_y \\\\[3pt] N = b\\big[\\zeta - (h-\\zeta)\\big]\\sigma_y \\;\\Rightarrow\\; \\zeta = \\frac h2\\left(1 + \\frac{N}{N_0}\\right) \\\\[3pt] M = \\zeta b\\sigma_y\\,\\frac{h-\\zeta}{2} + (h-\\zeta)b\\sigma_y\\,\\frac{\\zeta}{2} \\\\[3pt] \\frac{M}{M_0} = 1 - \\left(\\frac{N}{N_0}\\right)^2\\end{gathered}",
+     "note": "**פיתוח:** ζ הוא עובי האזור במתיחה. שיווי משקל כוחות נותן את ζ, ושיווי משקל מומנטים סביב מרכז החתך נותן את M. מציבים את ζ ומנרמלים ב-M_0 ו-N_0. זה עקום הכשל הפלסטי."
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "title": "פרק 6 — מאמצי גזירה בכפיפה",
+   "blocks": [
+    {
+     "t": "h",
+     "md": "6-2 מאמצי גזירה בחתכים מלאים"
+    },
+    {
+     "t": "eq",
+     "label": "(6-1) הקשר בין כוח גזירה למומנט כפיפה",
+     "tex": "\\begin{gathered}V_2 = -M_{3,1} \\\\[3pt] V_3 = M_{2,1}\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "שיווי משקל של החלק העליון של אלמנט קורה",
+     "tex": "\\int_{\\tilde{A}}d\\sigma_{11}\\,dA + \\tau\\,t\\,dx_1 = 0 \\;\\Rightarrow\\; \\tau = -\\frac1t\\int_{\\tilde{A}}\\sigma_{11,1}\\,dA",
+     "note": "**פיתוח:** השינוי במאמץ הנורמלי בין שני צידי האלמנט dx_1 יוצר כוח צירי לא מאוזן על השטח החלקי Ã. הגזירה על החתך האורכי ברוחב t מאזנת אותו. מחלקים ב-t·dx_1."
+    },
+    {
+     "t": "eq",
+     "label": "(6-2) מומנט סטטי של שטח חלקי",
+     "tex": "\\begin{gathered}Q_2 = \\int_{\\tilde{A}}x_2\\,dA \\\\[3pt] Q_3 = \\int_{\\tilde{A}}x_3\\,dA\\end{gathered}",
+     "note": "הקואורדינטות נמדדות ממרכז הכובד של כל החתך."
+    },
+    {
+     "t": "eq",
+     "label": "(6-3) מאמץ הגזירה בצירים כלליים",
+     "tex": "\\tau = -\\frac1t\\,\\frac{(I_{22}V_3 - I_{23}V_2)Q_3 - (I_{23}V_3 - I_{33}V_2)Q_2}{I_{22}I_{33} - I_{23}^2}",
+     "note": "**פיתוח:** גוזרים את (5-16) לפי x_1, מזניחים את N_1,1, מחליפים את M_2,1 ב-V_3 ואת M_3,1 ב-−V_2 לפי (6-1), ומזהים את האינטגרלים כ-Q_2 ו-Q_3."
+    },
+    {
+     "t": "eq",
+     "label": "(6-4) מאמץ הגזירה בצירים ראשיים",
+     "tex": "\\tau = -\\frac1t\\left(\\frac{V_2Q_2}{I_{22}} + \\frac{V_3Q_3}{I_{33}}\\right)",
+     "note": "**פיתוח:** I_23 = 0 ב-(6-3). τ חיובי פירושו כוח בכיוון +x_1 על החתך האורכי של החלק המבודד. את הכיוון בחתך הרוחבי קובעים לפי זוגיות הגזירה (\"ראש אל ראש\" או \"זנב אל זנב\").",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(6-5) זרימת גזירה",
+     "tex": "q = \\tau\\,t"
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה: חתך מלבני b×h",
+     "tex": "\\begin{gathered}Q_2 = \\tilde{A}\\bar{y} = b\\left(\\frac h2 - x_2\\right)\\cdot\\frac12\\left(\\frac h2 + x_2\\right) = \\frac b2\\left[\\left(\\frac h2\\right)^2 - x_2^2\\right] \\\\[3pt] \\tau = -\\frac{V}{2I_{22}}\\left[\\left(\\frac h2\\right)^2 - x_2^2\\right] = -\\frac{3V}{2A}\\left[1 - 4\\left(\\frac{x_2}{h}\\right)^2\\right] \\\\[3pt] \\tau_{\\max} = \\frac{3V}{2A} = \\frac32\\tau_{ave}\\end{gathered}",
+     "note": "**פיתוח:** מציבים ב-(6-4) עם I_22 = bh³/12 ו-A = bh. הפילוג פרבולי, מקסימלי בציר הניטרלי, ומתאפס בשפות החופשיות.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(6-6) כוח במסמרה בקורה מסומררת",
+     "tex": "\\begin{gathered}F_B = \\tau\\,t\\,\\Delta x = q\\,\\Delta x = \\frac{VQ_2}{I_{22}}\\Delta x \\\\[3pt] n\\ \\text{rows: } F_B = \\frac{VQ_2}{nI_{22}}\\Delta x = \\frac1n q\\,\\Delta x\\end{gathered}",
+     "note": "**פיתוח:** המסמרה מעבירה את כוח הגזירה שהיה עובר על השטח t·Δx אילו הקורה הייתה מקשה אחת.",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "6-3 חתכים דקי דופן"
+    },
+    {
+     "t": "text",
+     "md": "הנחות: מאמץ הגזירה מקביל לדופן, כי השפה החיצונית חופשית, והוא קבוע לאורך עובי הדופן. משוואות (6-3) ו-(6-4) נשארות כמו שהן."
+    },
+    {
+     "t": "eq",
+     "label": "חתך I: אוגן ונשמה (V_2 = V)",
+     "tex": "\\begin{gathered}\\text{flange: } Q_2 = \\frac{ht}{2}\\zeta \\Rightarrow \\tau = -\\frac{Vh}{2I_{22}}\\zeta \\\\[3pt] \\text{web: } Q_2 = bt\\frac h2 + t\\zeta\\frac{h-\\zeta}{2}\\end{gathered}",
+     "note": "**פיתוח:** ζ נמדד מקצה האוגן. באוגן המרחק מהציר הניטרלי קבוע (h/2), ולכן הפילוג ליניארי. בנשמה הפילוג פרבולי. כמות הזרימה שנכנסת לצומת שווה לזו שיוצאת ממנו."
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה: צינור סגור דק דופן",
+     "tex": "\\begin{gathered}Q_{\\pm\\theta} = \\int_{-\\theta}^{\\theta}(R\\,d\\varphi\\,t)(-R\\cos\\varphi) = -2R^2t\\sin\\theta \\\\[3pt] I_{22} = \\int_0^{2\\pi}(R\\,d\\varphi\\,t)(R\\cos\\varphi)^2 = \\pi R^3t \\\\[3pt] \\tau(\\theta) = \\frac{-VQ}{I_{22}(2t)} = \\frac{V}{\\pi Rt}\\sin\\theta \\\\[3pt] \\tau_{\\max} = \\frac{V}{\\pi Rt} = 2\\frac VA, \\quad A = 2\\pi Rt\\end{gathered}",
+     "note": "**פיתוח:** בגלל הסימטריה, הגזירה בשני החתכים ב-+θ וב-−θ שווה. לכן חותכים בשניהם, ובמקום t מציבים 2t."
+    },
+    {
+     "t": "h",
+     "md": "6-4 מרכז הגזירה"
+    },
+    {
+     "t": "eq",
+     "label": "מרכז גזירה של חתך תעלה (רוחב אוגן b, גובה h)",
+     "tex": "\\begin{gathered}\\tau_a = -\\frac{Q_2V}{I_{22}t} = -\\frac{bth}{2I_{22}t}V = -\\frac{bhV}{2I_{22}} \\\\[3pt] F_1 = \\frac{\\tau_a}{2}bt = \\frac{b^2htV}{4I_{22}} \\\\[3pt] Ve = F_1h \\;\\Rightarrow\\; e = \\frac{F_1}{V}h = \\frac{b^2h^2t}{4I_{22}}\\end{gathered}",
+     "note": "**פיתוח:** הגזירה באוגן ליניארית, ולכן הכוח השקול הוא משולש: חצי מקסימום כפול שטח. מומנט כוחות הענפים סביב A (מפגש הנשמה והאוגן התחתון) שווה למומנט של V. e תלוי רק בגאומטריה.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "מומנט הפיתול כשהכוח לא עובר במרכז הגזירה",
+     "tex": "[-x_1\\underline{e}_1 + (a+c)\\underline{e}_3]\\times(-F\\underline{e}_2) + (a+e)\\underline{e}_3\\times V\\underline{e}_2 + \\underline{M} = 0 \\;\\Rightarrow\\; M_1 = F(e-c),\\ M_2 = 0,\\ M_3 = -Fx_1",
+     "note": "**פיתוח:** שיווי משקל מומנטים סביב מרכז הכובד של החתך. כש-c = e אין פיתול.\nכללים: בחתך עם שני צירי סימטריה, מרכז הגזירה בנקודת החיתוך שלהם. כשכל הענפים נפגשים בנקודה אחת, מרכז הגזירה בנקודת המפגש. בחתך עם ציר סימטריה אחד, מרכז הגזירה נמצא עליו."
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה: צינור פתוח (חריץ לאורכו)",
+     "tex": "\\begin{gathered}Q(\\theta) = \\int_0^\\theta(Rt\\,d\\varphi)R\\sin\\varphi = R^2t(1-\\cos\\theta) \\\\[3pt] \\tau(\\theta) = -\\frac{VQ}{I_{22}t} = -\\frac{V}{\\pi Rt}(1-\\cos\\theta) \\\\[3pt] \\tau_{\\max} = \\tau(\\pi) = \\frac{2V}{\\pi Rt} = 4\\frac VA \\\\[3pt] Ve = \\int_0^{2\\pi}\\tau(Rt\\,d\\varphi)R = \\frac{R^2tV}{\\pi Rt}\\int_0^{2\\pi}(1-\\cos\\varphi)d\\varphi = 2RV \\;\\Rightarrow\\; e = 2R\\end{gathered}",
+     "note": "**פיתוח:** המומנטים מחושבים סביב מרכז העיגול. החריץ מכפיל את הגזירה המקסימלית לעומת צינור סגור, ומרכז הגזירה נמצא במרחק 2R ממרכז העיגול."
+    }
+   ]
+  },
+  {
+   "id": "c7",
+   "title": "פרק 7 — דפורמציות אלסטיות בכפיפה (שקיעות)",
+   "blocks": [
+    {
+     "t": "h",
+     "md": "7-2 המשוואה הדיפרנציאלית של הקו האלסטי"
+    },
+    {
+     "t": "eq",
+     "label": "(7-1) עיבור של סיב בקורה מכופפת",
+     "tex": "\\begin{gathered}\\Delta\\theta = \\frac{\\Delta x_1}{R} \\\\[3pt] \\delta = 2x_2\\frac{\\Delta\\theta}{2} = x_2\\Delta\\theta \\\\[3pt] \\varepsilon_{11} = -\\frac{\\delta}{\\Delta x_1} = -\\frac{x_2}{R}\\end{gathered}",
+     "note": "**פיתוח:** קטע באורך Δx_1 מתכופף לקשת ברדיוס R. סיב במרחק x_2 מהציר הניטרלי מתקצר ב-x_2Δθ."
+    },
+    {
+     "t": "eq",
+     "label": "(7-2) עקמומיות ושקיעה",
+     "tex": "\\begin{gathered}\\frac1R = \\frac{v''}{\\left[1+(v')^2\\right]^{3/2}} \\approx v'' \\\\[3pt] (v'\\ll1)\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(7-3) משוואת הקו האלסטי (מומנט)",
+     "tex": "v'' = \\frac1R = -\\frac{\\varepsilon_{11}}{x_2} = -\\frac{\\sigma_{11}}{x_2E} = -\\frac{1}{x_2E}\\left(-\\frac{M_3x_2}{I_{22}}\\right) = \\frac{M_3}{EI_{22}} \\;\\Rightarrow\\; M_3 = EI_{22}\\,v''",
+     "note": "**פיתוח:** (7-1), חוק הוק ונוסחת הכפיפה (5-21).",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(7-4), (7-5) משוואות הקו האלסטי (גזירה ועומס)",
+     "tex": "\\begin{gathered}V_2 = -\\frac{dM_3}{dx_1} = -EI_{22}\\,v''' \\\\[3pt] q = \\frac{d^2M_3}{dx_1^2} = EI_{22}\\,v^{IV}\\end{gathered}",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "כפיפה במישור x_1x_3",
+     "tex": "\\begin{gathered}M_2 = -EI_{33}\\,w'' \\\\[3pt] V_3 = -EI_{33}\\,w''' \\\\[3pt] q = EI_{33}\\,w^{IV}\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "תנאי שפה",
+     "note": "בריתום v = 0 ו-v' = 0. בסמך פרקי v = 0 ו-M = 0 (v'' = 0). בקצה חופשי M = 0 ו-V = 0 (v'' = v''' = 0). בין שדות יש רציפות של v ושל v'.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "דוגמאות פתורות מהפרק",
+     "tex": "\\begin{gathered}\\text{cantilever, end moment: }  \\\\[3pt] v(x) = \\frac{M_1}{2EI}x^2 \\\\[3pt] \\text{simply supported, uniform } q: \\;  \\\\[3pt] v(x) = -\\frac{q}{24EI}\\left(x^4 - 2lx^3 + l^3x\\right) \\\\[3pt] \\text{simply supported, force } F \\text{ at } a: \\;  \\\\[3pt] v_1(x) = \\frac{Fb}{6EIl}\\left[x^3 - (l^2-b^2)x\\right],\\quad  \\\\[3pt] x_{\\max} = \\sqrt{\\tfrac13(l^2-b^2)},\\quad v_{\\max} = \\frac{Fb(l^2-b^2)^{3/2}}{9\\sqrt3\\,EIl},\\quad  \\\\[3pt] v_{\\max}\\big|_{a=b=l/2} = \\frac{Fl^3}{48EI}\\end{gathered}",
+     "note": "**פיתוח:** אינטגרציה כפולה (או רביעית) של (7-3) או (7-5), ומציאת הקבועים מתנאי השפה. במקרה של כוח F יש שני שדות, ולכן 4 קבועים: שני תנאי שפה ושני תנאי רציפות ב-x = a. השקיעה המקסימלית היא במקום שבו v' = 0."
+    },
+    {
+     "t": "h",
+     "md": "7-3 שקיעות בעזרת פונקציות סינגולריות"
+    },
+    {
+     "t": "eq",
+     "label": "הגדרת הפונקציה הסינגולרית",
+     "tex": "\\begin{gathered}\\langle x-a\\rangle^n = \\begin{cases}(x-a)^n & x>a\\\\ 0 & x<a\\end{cases} \\\\[3pt] \\int\\langle x-a\\rangle^n dx = \\frac{\\langle x-a\\rangle^{n+1}}{n+1}\\end{gathered}",
+     "note": "עבור n = 0 זו פונקציית מדרגה ב-x = a."
+    },
+    {
+     "t": "eq",
+     "label": "תרומות העומסים למומנט (D = EI)",
+     "tex": "\\begin{gathered}Dv'' = M_0\\langle x-a\\rangle^0 + P\\langle x-b\\rangle^1  \\\\[3pt] + \\frac{q_0}{2!}\\langle x-c\\rangle^2 - \\frac{q_0}{2!}\\langle x-d\\rangle^2  \\\\[3pt] + \\frac{q_1}{(f-e)\\,3!}\\langle x-e\\rangle^3 - \\frac{q_1}{(f-e)\\,3!}\\langle x-f\\rangle^3 - \\frac{q_1}{2!}\\langle x-f\\rangle^2\\end{gathered}",
+     "note": "**פיתוח:** כותבים את המומנט מהקצה השמאלי, כולל הריאקציות. עומס מחולק שנגמר ב-x = d נכתב כעומס שממשיך עד הקצה, ועוד עומס הפוך מ-d והלאה. כך הצורה נשארת אחידה בכל השדות. עומס ליניארי q = q_1(x − e)/(f − e) נסגר בעומס טרפזי הפוך."
+    },
+    {
+     "t": "eq",
+     "label": "(7-6), (7-7) הקו האלסטי והשיפוע",
+     "tex": "\\begin{gathered}\\begin{aligned} Dv = Dv_0 + D\\theta_0x &+ \\frac{M_0}{2!}\\langle x-a\\rangle^2 + \\frac{P}{3!}\\langle x-b\\rangle^3 + \\frac{q_0}{4!}\\langle x-c\\rangle^4 - \\frac{q_0}{4!}\\langle x-d\\rangle^4\\\\ &+ \\frac{q_1}{(f-e)\\,5!}\\langle x-e\\rangle^5 - \\frac{q_1}{(f-e)\\,5!}\\langle x-f\\rangle^5 - \\frac{q_1}{4!}\\langle x-f\\rangle^4 \\end{aligned} \\\\[3pt] \\begin{aligned} Dv' = D\\theta_0 &+ M_0\\langle x-a\\rangle^1 + \\frac{P}{2!}\\langle x-b\\rangle^2 + \\frac{q_0}{3!}\\langle x-c\\rangle^3 - \\frac{q_0}{3!}\\langle x-d\\rangle^3\\\\ &+ \\frac{q_1}{(f-e)\\,4!}\\langle x-e\\rangle^4 - \\frac{q_1}{(f-e)\\,4!}\\langle x-f\\rangle^4 - \\frac{q_1}{3!}\\langle x-f\\rangle^3 \\end{aligned}\\end{gathered}",
+     "note": "**פיתוח:** שתי אינטגרציות בכל שדה. תנאי הרציפות של v ו-v' בכל מעבר בין שדות משאירים רק שני קבועים: K_1 = Dθ_0 (השיפוע בראשית) ו-K_2 = Dv_0 (השקיעה בראשית). אותם מוצאים מתנאי השפה.",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "7-4 סופרפוזיציה"
+    },
+    {
+     "t": "eq",
+     "label": "סופרפוזיציה של עומסים",
+     "tex": "v_2 = v_{21} + v_{23}",
+     "note": "במערכת אלסטית ליניארית, השקיעה בנקודה 2 מכמה כוחות היא סכום השקיעות מכל כוח לבדו."
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה: קורה על שני סמכים עם F ו-R",
+     "tex": "\\begin{gathered}v(a) = v_I(a) + v_{II}(a) = -\\frac{7Fa^4}{6EIl} + \\frac{8Ra^4}{6EIl} = \\frac{a^4}{6EIl}(-7F + 8R) \\\\[3pt] v(a)=0 \\Rightarrow R = \\tfrac78F\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "סופרפוזיציה בחלוקת המבנה (קטע AB גמיש / BC קשיח, ולהפך)",
+     "tex": "\\begin{gathered}u_C^{(a)} = l_2\\theta_B = l_2\\frac{(Pl_2)l_1}{EI} \\\\[3pt] u_C^{(b)} = \\frac{Pl_2^3}{3EI} \\\\[3pt] u_C = \\frac{Pl_1l_2^2}{EI} + \\frac{Pl_2^3}{3EI} \\\\[3pt] \\theta_C = \\frac{Pl_1l_2}{EI} + \\frac{Pl_2^2}{2EI}\\end{gathered}",
+     "note": "**פיתוח:** כשקטע אחד גמיש והשני קשיח, הקטע הקשיח מסתובב כגוף קשיח בזווית שבקצה הקטע הגמיש. סכום שני המצבים נותן את ההזזה הכוללת."
+    },
+    {
+     "t": "eq",
+     "label": "דוגמאות 6, 7, 8 מהפרק",
+     "tex": "\\begin{gathered}v_C = \\frac{q(2a)^4}{8EI} + \\frac a2\\cdot\\frac{q(2a)^3}{6EI} = \\frac83\\frac{qa^4}{EI} \\\\[3pt] v_A = -\\left(\\frac23 + \\frac{11}{24}\\right)\\frac{qa^4}{EI} = -\\frac98\\frac{qa^4}{EI} \\\\[3pt] v_B = \\frac{M_0(2l)^2}{16EI} - \\frac{5q(2l)^4}{384EI} + \\frac{M_C(2l)^2}{16EI} + \\frac{R_B(2l)^3}{48EI} \\\\[3pt] v_B=0,\\ R_B=0 \\Rightarrow M_0 = \\tfrac13ql^2\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(7-8) עד (7-10) משוואת שלושת המומנטים (קורה נמשכת)",
+     "tex": "\\begin{gathered}\\theta_{n,n} = \\theta_{n,n}(P) + \\frac{M_{n-1}l_n}{6EI_n} + \\frac{M_nl_n}{3EI_n} \\\\[3pt] \\theta_{n,n+1} = \\theta_{n,n+1}(P) - \\frac{M_nl_{n+1}}{3EI_{n+1}} - \\frac{M_{n+1}l_{n+1}}{6EI_{n+1}} \\\\[3pt] M_{n-1}l_n + 2M_n\\left(l_n + l_{n+1}\\frac{I_n}{I_{n+1}}\\right) + M_{n+1}l_{n+1}\\frac{I_n}{I_{n+1}} = 6EI_n\\left[\\theta_{n,n+1}(P) - \\theta_{n,n}(P)\\right]\\end{gathered}",
+     "note": "**פיתוח:** כל מפתח הוא קורה פשוטה עם מומנטים בקצוות. מומנט M בקצה נותן סיבוב Ml/(3EI) באותו קצה ו-Ml/(6EI) בקצה השני. רציפות השיפוע מעל הסמך (θ_n,n = θ_n,n+1) נותנת את המשוואה. ל-N סמכים יש N − 2 משוואות. ריתום מוחלף בסמך עם מפתח פיקטיבי באורך אפס.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(7-11) הצורה המטריצית",
+     "tex": "\\begin{gathered}\\begin{pmatrix} l_2 & 2\\!\\left(l_2+l_3\\frac{I_2}{I_3}\\right) & l_3\\frac{I_2}{I_3} & 0 & \\cdots\\\\ 0 & l_3 & 2\\!\\left(l_3+l_4\\frac{I_3}{I_4}\\right) & l_4\\frac{I_3}{I_4} & \\cdots\\\\ \\substack{\\cdot\\\\\\cdot\\\\\\cdot} & & \\ddots & & \\substack{\\cdot\\\\\\cdot\\\\\\cdot} \\end{pmatrix} \\begin{pmatrix}M_1\\\\M_2\\\\\\substack{\\cdot\\\\\\cdot\\\\\\cdot}\\\\M_N\\end{pmatrix}  \\\\[3pt] = 6E\\begin{pmatrix}I_2[\\theta_{2,3}(P)-\\theta_{2,2}(P)]\\\\ I_3[\\theta_{3,4}(P)-\\theta_{3,3}(P)]\\\\ \\substack{\\cdot\\\\\\cdot\\\\\\cdot}\\\\ I_{N-1}[\\theta_{N-1,N}(P)-\\theta_{N-1,N-1}(P)]\\end{pmatrix}\\end{gathered}"
+    },
+    {
+     "t": "h",
+     "md": "מטריצת מקדמי השפעה"
+    },
+    {
+     "t": "eq",
+     "label": "(7-12) עד (7-15) מקדמי השפעה של גמישות",
+     "tex": "\\begin{gathered}q_i = \\sum_{j=1}^n f_{ij}Q_j = f_{ij}Q_j \\\\[3pt] \\{q\\} = [f]\\{Q\\} \\\\[3pt] dW = Q_i\\,dq_i\\end{gathered}",
+     "note": "f_ij היא ההזזה המוכללת בנקודה i, בכיוון Q_i, מעומס יחידה מוכלל בנקודה j. הנוסחה נובעת מסופרפוזיציה."
+    },
+    {
+     "t": "eq",
+     "label": "(7-16) עד (7-18) מקדמי השפעה של קשיחות",
+     "tex": "\\begin{gathered}Q_i = \\sum_{j=1}^n k_{ij}q_j = k_{ij}q_j \\\\[3pt] \\{Q\\} = [k]\\{q\\} \\\\[3pt] [k] = [f]^{-1}\\end{gathered}",
+     "note": "k_ij הוא הכוח המוכלל בנקודה i כשההזזה בנקודה j שווה 1 וכל שאר ההזזות אפס."
+    }
+   ]
+  },
+  {
+   "id": "c8",
+   "title": "פרק 8 — שיטות אנרגיה לחישוב דפורמציות",
+   "blocks": [
+    {
+     "t": "h",
+     "md": "8-1 מבוא"
+    },
+    {
+     "t": "eq",
+     "label": "(8-1) שימור אנרגיה",
+     "tex": "U = W",
+     "note": "בהעמסה איטית, בלי חום ובלי אנרגיה קינטית, כל עבודת הכוחות החיצוניים נאגרת כאנרגיית עיבורים."
+    },
+    {
+     "t": "h",
+     "md": "8-2 אנרגיה כפונקציה של מקדמי השפעה"
+    },
+    {
+     "t": "eq",
+     "label": "(8-2), (8-3) עבודה של כוח מוכלל בודד",
+     "tex": "W = \\int_0^{q_1}Q_1\\,dq_1 = \\int_0^{q_1}k_{11}q_1\\,dq_1 = \\tfrac12k_{11}q_1^2 = \\tfrac12Q_1q_1"
+    },
+    {
+     "t": "eq",
+     "label": "(8-4), (8-5), (8-6) עבודה של n כוחות בהעמסה פרופורציונית",
+     "tex": "W = \\tfrac12\\sum_{i=1}^nQ_iq_i = \\tfrac12\\sum_{i=1}^n\\sum_{j=1}^nk_{ij}q_iq_j = \\tfrac12\\sum_{i=1}^n\\sum_{j=1}^nf_{ij}Q_iQ_j",
+     "note": "**פיתוח:** מציבים Q_i = k_ij q_j או q_i = f_ij Q_j. בבעיה לא מסוימת מסירים אילוצים עודפים, ומוסיפים במקומם כוחות ריאקציה כ-Q_i בלתי תלויים."
+    },
+    {
+     "t": "h",
+     "md": "8-3 משפט ההדדיות של מקסוול"
+    },
+    {
+     "t": "eq",
+     "label": "(8-7), (8-8) עבודה בשני סדרי העמסה",
+     "tex": "\\begin{gathered}W^{(1)} = \\tfrac12f_{11}Q_1^2 + \\tfrac12f_{22}Q_2^2 + f_{12}Q_2Q_1 \\\\[3pt] W^{(2)} = \\tfrac12f_{22}Q_2^2 + \\tfrac12f_{11}Q_1^2 + f_{21}Q_1Q_2\\end{gathered}",
+     "note": "**פיתוח:** כשמוסיפים את הכוח השני, הכוח הראשון כבר פועל בערכו המלא לאורך ההזזה הנוספת, ולכן אין באיבר הצולב חצי."
+    },
+    {
+     "t": "eq",
+     "label": "(8-9), (8-10) הסימטריה",
+     "tex": "\\begin{gathered}f_{ij} = f_{ji} \\\\[3pt] k_{ij} = k_{ji}\\end{gathered}",
+     "note": "**פיתוח:** האנרגיה לא תלויה בסדר ההעמסה, ולכן W^(1) = W^(2). השקיעה בנקודה 2 מכוח יחידה בנקודה 1 שווה לשקיעה בנקודה 1 מכוח יחידה בנקודה 2."
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה: קורה פשוטה עם כוח Q_1 במרכז ומומנט Q_2 בקצה",
+     "tex": "\\begin{gathered}f_{11} = \\frac{l^3}{48EI},\\quad f_{12} = f_{21} = \\frac{l^2}{16EI},\\quad f_{22} = \\frac{l}{3EI}; \\\\[3pt] [f_{11}] = \\text{m/N},\\ [f_{12}] = \\text{N}^{-1},\\ [f_{22}] = (\\text{m}\\cdot\\text{N})^{-1}\\end{gathered}"
+    },
+    {
+     "t": "h",
+     "md": "8-4 משפט קסטיליאנו השני"
+    },
+    {
+     "t": "eq",
+     "label": "(8-11) עד (8-16)",
+     "tex": "\\begin{gathered}W = \\tfrac12\\left\\{f_{11}Q_1^2 + f_{12}Q_1Q_2 + \\dots + f_{nn}Q_n^2\\right\\} \\;\\Rightarrow\\; \\frac{\\partial W}{\\partial Q_i} = f_{ij}Q_j = q_i \\\\[3pt] q_i = \\frac{\\partial U}{\\partial Q_i}\\end{gathered}",
+     "note": "**פיתוח:** גוזרים את (8-6) לפי Q_i. כל Q_i מופיע פעמיים בסכום הכפול (f_ij ו-f_ji), והסימטריה מבטלת את החצי. בעזרת (7-14) ו-U = W מקבלים את המשפט.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(8-17), (8-18) נגזרות שניות",
+     "tex": "\\begin{gathered}f_{ij} = \\frac{\\partial^2U}{\\partial Q_i\\,\\partial Q_j} \\\\[3pt] k_{ij} = \\frac{\\partial^2U}{\\partial q_i\\,\\partial q_j}\\end{gathered}"
+    },
+    {
+     "t": "h",
+     "md": "8-5 משפט קסטיליאנו הראשון"
+    },
+    {
+     "t": "eq",
+     "label": "(8-19), (8-20)",
+     "tex": "\\begin{gathered}\\delta U = \\frac{\\partial U}{\\partial q_1}\\delta q_1 + \\dots + \\frac{\\partial U}{\\partial q_n}\\delta q_n \\\\[3pt] \\delta W = Q_i\\,\\delta q_i \\;\\Rightarrow\\; Q_i = \\frac{\\partial U}{\\partial q_i}\\end{gathered}",
+     "note": "**פיתוח:** עבודה מדומה. מוסיפים הזזה קטנה אחת δq_i בלבד, ומשווים δW = δU. המשפט תקף גם במקרים לא ליניאריים."
+    },
+    {
+     "t": "h",
+     "md": "8-6 אנרגיה אלסטית של מוטות וקורות"
+    },
+    {
+     "t": "eq",
+     "label": "(8-21), (8-22) צפיפות האנרגיה והאנרגיה הכוללת",
+     "tex": "\\begin{gathered}dU = \\tfrac12\\sigma_{ij}\\varepsilon_{ij} \\\\[3pt] U = \\tfrac12\\int_V\\sigma_{ij}\\varepsilon_{ij}\\,dV\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(8-23), (8-24) מוט בכוח צירי",
+     "tex": "\\begin{gathered}U = \\tfrac12\\int_V\\sigma_{11}\\varepsilon_{11}dV = \\tfrac12\\int_0^l\\frac{P^2}{A^2E}A\\,dx = \\tfrac12\\int_0^l\\frac{P^2}{EA}dx \\\\[3pt] U = \\frac{P^2l}{2EA}\\end{gathered}",
+     "note": "**פיתוח:** σ_11 = P/A ו-ε_11 = σ_11/E. העיבורים הרוחביים לא תורמים, כי אין מאמצים בכיוונים האלה."
+    },
+    {
+     "t": "eq",
+     "label": "(8-25), (8-26) מוט בפיתול (חתך עגול)",
+     "tex": "\\begin{gathered}U = \\tfrac12\\int_V2\\sigma_{12}\\varepsilon_{12}dV = \\int_V\\frac{\\sigma_{12}^2}{2G}dV = \\int_0^l\\frac{M_1^2}{2GI_p^2}\\left(\\int_Ar^2dA\\right)dx = \\tfrac12\\int_0^l\\frac{M_1^2}{GI_p}dx \\\\[3pt] U = \\frac{M_1^2l}{2GI_p}\\end{gathered}",
+     "note": "**פיתוח:** τ = M_1 r/I_p ו-ε_12 = τ/(2G). האינטגרל של r² על החתך הוא I_p."
+    },
+    {
+     "t": "eq",
+     "label": "(8-27), (8-28) קורה בכפיפה",
+     "tex": "\\begin{gathered}U = \\tfrac12\\int_V\\frac{\\sigma_{11}^2}{E}dV = \\tfrac12\\int_0^l\\frac{M_3^2}{EI_{22}^2}\\left(\\int_Ax_2^2dA\\right)dx = \\tfrac12\\int_0^l\\frac{M_3^2}{EI_{22}}dx \\\\[3pt] U = \\tfrac12\\int_0^l\\frac{M_2^2}{EI_{33}}dx\\end{gathered}",
+     "note": "**פיתוח:** σ_11 = −M_3 x_2/I_22, ואינטגרל x_2² על החתך הוא I_22. בכל המקרים: ריבוע העומס חלקי פעמיים הקשיחות המתאימה.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(8-29) עד (8-33) קורה בגזירה ומקדם צורת החתך",
+     "tex": "\\begin{gathered}U = \\tfrac12\\int_V2\\sigma_{12}\\varepsilon_{12}dV = \\frac{1}{2GI_{22}^2}\\int_A\\left(\\frac{Q_2}{t}\\right)^2dA\\int_0^lV_2^2dx \\\\[3pt] \\kappa_2 = \\frac{A}{I_{22}^2}\\int_A\\left(\\frac{Q_2}{t}\\right)^2dA \\\\[3pt] U = \\frac{\\kappa_2}{2}\\int_0^l\\frac{V_2^2}{GA}dx \\\\[3pt] U = \\frac{\\kappa_3}{2}\\int_0^l\\frac{V_3^2}{GA}dx,\\quad \\kappa_3 = \\frac{A}{I_{33}^2}\\int_A\\left(\\frac{Q_3}{t}\\right)^2dA\\end{gathered}",
+     "note": "**פיתוח:** σ_12 = −V_2 Q_2/(I_22 t). V_2 קבוע על פני החתך, ולכן האינטגרל מתפרק לאינטגרל על השטח ואינטגרל לאורך הקורה. κ_2 הוא מקדם חסר ממד."
+    },
+    {
+     "t": "eq",
+     "label": "מקדם צורת החתך: מלבן וצינור דק דופן",
+     "tex": "\\begin{gathered}\\text{rectangle: } \\kappa_2 = \\frac{bh}{(bh^3/12)^2}\\int_{-h/2}^{h/2}\\left[\\frac12\\left(\\frac{h^2}{4}-x_2^2\\right)\\right]^2b\\,dx_2 = \\frac65 \\\\[3pt] \\text{thin tube: } \\kappa_2 = \\frac{2\\pi Rt}{(\\pi R^3t)^2}\\int_0^\\pi\\frac{(2R^2t\\sin\\theta)^2}{(2t)^2}2Rt\\,d\\theta = 2\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(8-34) אנרגיה במקרה כללי (צירים ראשיים)",
+     "tex": "U = \\tfrac12\\int_0^l\\frac{P^2}{EA}dx + \\tfrac12\\int_0^l\\frac{M_2^2}{EI_{33}}dx + \\tfrac12\\int_0^l\\frac{M_3^2}{EI_{22}}dx + \\frac{\\kappa_2}{2}\\int_0^l\\frac{V_2^2}{GA}dx + \\frac{\\kappa_3}{2}\\int_0^l\\frac{V_3^2}{GA}dx",
+     "note": "**פיתוח:** σ_11 = a + bx_2 + cx_3. כשמעלים בריבוע, האיברים הצולבים מתאפסים: אלה עם x_2 או x_3 כי הראשית במרכז הכובד, וזה עם x_2x_3 כי I_23 = 0 בצירים ראשיים. לכן האנרגיות של העומסים השונים מתחברות.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(8-35) הזזה לפי קסטיליאנו",
+     "tex": "q_i = \\frac{\\partial U}{\\partial Q_i} = \\int_0^l\\frac{P}{EA}\\frac{\\partial P}{\\partial Q_i}dx + \\int_0^l\\frac{M_2}{EI_{33}}\\frac{\\partial M_2}{\\partial Q_i}dx + \\int_0^l\\frac{M_3}{EI_{22}}\\frac{\\partial M_3}{\\partial Q_i}dx + \\dots",
+     "note": "**פיתוח:** גוזרים בתוך האינטגרל לפי כלל השרשרת. כשאין עומס בנקודה הרצויה, מוסיפים כוח או מומנט פיקטיבי, גוזרים לפיו ואז מאפסים אותו.",
+     "key": "central"
+    },
+    {
+     "t": "h",
+     "md": "8-7 חישוב דפורמציות בשיטות אנרגיה"
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה 1: זיז עם כוח בקצה, כפיפה וגזירה",
+     "tex": "\\begin{gathered}\\delta_b = \\int_0^l\\frac{P\\xi}{EI}\\xi\\,d\\xi = \\frac{Pl^3}{3EI} \\\\[3pt] \\delta_s = \\frac{\\partial}{\\partial P}\\left(\\frac{3P^2l}{5GA}\\right) = \\frac{6Pl}{5GA} = \\frac{Plh^2}{10GI} \\\\[3pt] \\delta = \\frac{Pl^3}{3EI}\\left(1 + \\frac{3Eh^2}{10Gl^2}\\right)\\end{gathered}",
+     "note": "**פיתוח:** עם E/G = 2(1 + ν) ו-ν ≈ 0.25, תרומת הגזירה היא בערך 0.75h²/l², ובקורה ארוכה היא זניחה."
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה 2: עומס משולשי, שקיעה באמצע זיז (כוח פיקטיבי)",
+     "tex": "q_1 = \\frac{1}{EI}\\int_{l/2}^l\\frac{p_0x^3}{6l}\\left(x - \\frac l2\\right)dx = \\frac{49p_0l^4}{3840EI}"
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה 3: קורה רתומה-נסמכת, ריאקציה ושיפוע",
+     "tex": "\\begin{gathered}q_2 = \\frac1{EI}\\int_0^l\\left(Q_2x - \\tfrac12Q_1x^2\\right)x\\,dx = 0 \\Rightarrow Q_2 = \\tfrac38pl \\\\[3pt] \\theta_B = \\frac{1}{EI}\\left(\\tfrac12Q_2l^2 - \\tfrac16Q_1l^3\\right) = \\frac{Q_1l^3}{48EI}\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה 4: מסגרת רתומה עם כוח בקצה",
+     "tex": "\\delta_D = \\int_0^l\\frac{Px^2}{EI}dx + \\int_0^l\\frac{Pl^2}{EI}dy + \\int_l^{2l}\\frac{Px^2}{EI}dx = \\frac{11}{3}\\frac{Pl^3}{EI}"
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה 5: מסגרת על שני סמכים פרקיים (ריאקציה אופקית)",
+     "tex": "\\frac{\\partial U}{\\partial H} = 0 \\;\\Rightarrow\\; H = \\frac{Pa(l-a)}{2hl\\left(1 + \\frac{2h}{3l}\\right)}"
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה 6: טבעת שנמתחת לאורך קוטר",
+     "tex": "\\begin{gathered}M = Q_2 - \\frac P2R(1-\\cos\\theta) \\\\[3pt] \\frac{\\partial U}{\\partial Q_2} = \\int_0^{\\pi/2}\\frac{M}{EI}R\\,d\\theta = 0 \\;\\Rightarrow\\; Q_2 = \\frac{PR}{2}\\left(1 - \\frac2\\pi\\right) \\approx 0.182PR \\\\[3pt] M_{\\max} \\approx -0.318PR \\\\[3pt] q_4 = -\\frac1{EI}\\int_0^{\\pi/2}\\left[Q_2 - \\frac P2R(1-\\cos\\theta)\\right]R^2\\sin\\theta\\,d\\theta = \\frac{PR^3}{EI}\\left(\\frac1\\pi - \\frac14\\right) \\approx 0.068\\frac{PR^3}{EI} \\\\[3pt] \\delta = 2q_4 = \\frac{PR^3}{EI}\\left(\\frac2\\pi - \\frac12\\right) \\approx 0.137\\frac{PR^3}{EI}\\end{gathered}",
+     "note": "**פיתוח:** בזכות הסימטריה הכפולה, בחתך האופקי כוח הגזירה מתאפס והכוח הצירי הוא P/2. המומנט Q_2 נמצא מהתנאי שהמשיק לא מסתובב, ולכן מספיק לנתח רבע טבעת רתומה."
+    },
+    {
+     "t": "eq",
+     "label": "(8-36), (8-37) מסבכים",
+     "tex": "\\begin{gathered}U = \\sum_i\\frac{P_i^2l_i}{2E_iA_i} \\\\[3pt] q_j = \\frac{\\partial U}{\\partial Q_j} = \\sum_i\\frac{P_il_i}{E_iA_i}\\frac{\\partial P_i}{\\partial Q_j}\\end{gathered}",
+     "note": "**פיתוח:** במוטות של מסבך יש רק כוחות ציריים, ולכן האנרגיה היא סכום של (8-24) על כל המוטות. נוח לסדר את החישוב בטבלה.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(8-38) דרגת אי-המסוימות הפנימית של מסבך",
+     "tex": "r = m - 2j + 3",
+     "note": "m הוא מספר המוטות ו-j מספר הצמתים."
+    },
+    {
+     "t": "eq",
+     "label": "(8-39) תנאי לכוח פנימי עודף",
+     "tex": "\\frac{\\partial U}{\\partial Q_1} + \\frac{\\partial U}{\\partial Q_2} = 0,\\quad Q_1 = Q_2 = Q \\;\\Rightarrow\\; \\frac{\\partial U}{\\partial Q} = \\frac{\\partial U}{\\partial Q_1}\\frac{\\partial Q_1}{\\partial Q} + \\frac{\\partial U}{\\partial Q_2}\\frac{\\partial Q_2}{\\partial Q} = 0",
+     "note": "**פיתוח:** חותכים את המוט העודף, ושני צדי החתך זזים יחד (q_1 = −q_2). התנאי תקף לכל מבנה לא מסוים פנימית.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(8-40), (8-41), (8-42) הכוח במוט העודף",
+     "tex": "\\begin{gathered}P_i = P_i^0 + QP_i' \\\\[3pt] \\sum_i\\frac{l_i}{E_iA_i}(P_i^0 + QP_i')P_i' = 0 \\;\\Rightarrow\\; Q = -\\frac{\\sum_i\\frac{l_iP_i^0P_i'}{E_iA_i}}{\\sum_i\\frac{l_iP_i'^2}{E_iA_i}}\\end{gathered}",
+     "note": "P_i^0 הוא הכוח מהעומסים החיצוניים בלבד, ו-P'_i הכוח מכוח יחידה בשני צדי החתך. בדוגמת הספר (מסבך ריבועי עם אלכסון עודף) Q = (3 + 2√2)F/(4 + 2√2) ≈ 0.854F, מסכומי הטבלה: Σ l_i P_i^0 P'_i = −(3/√2 + 2)lF ו-Σ l_i P'_i² = 2l(1 + √2)."
+    },
+    {
+     "t": "eq",
+     "label": "דוגמה 8: שתי קורות זיז מחוברות בקפיץ",
+     "tex": "\\begin{gathered}\\frac{\\partial U}{\\partial N} = \\frac{1}{E_1I}\\left[\\frac{Nl^3}{3} - \\frac{(P-N)l^3}{3}\\right] + \\frac{Nh}{E_2A} = 0 \\;\\Rightarrow\\; N = \\frac{P}{2 + 3\\frac{E_1Ih}{E_2Al^3}} \\\\[3pt] q_A = \\frac{(P-N)l^3}{3E_1I}\\end{gathered}"
+    },
+    {
+     "t": "h",
+     "md": "8-8 עומסי הולם"
+    },
+    {
+     "t": "eq",
+     "label": "(8-43), (8-44), (8-45) קבוע הקפיץ של הקורה",
+     "tex": "\\begin{gathered}P = k\\delta \\\\[3pt] k = \\frac{3EIl}{(ab)^2}\\ \\text{(force at } a,b\\text{)} \\\\[3pt] k = \\frac{48EI}{l^3}\\ \\text{(force at mid-span)}\\end{gathered}",
+     "note": "**פיתוח:** מניחים שצורת הקו האלסטי בהולם זהה לצורה הסטטית, ולכן אותו יחס בין כוח לשקיעה."
+    },
+    {
+     "t": "eq",
+     "label": "(8-46), (8-47) מסה שנופלת מגובה h",
+     "tex": "\\tfrac12P\\delta = mg(h+\\delta), \\quad mg = k\\delta_{st},\\ P = k\\delta \\;\\Rightarrow\\; \\delta^2 - 2\\delta_{st}\\delta - 2h\\delta_{st} = 0 \\;\\Rightarrow\\; \\delta = \\delta_{st}\\left(1 + \\sqrt{1 + \\frac{2h}{\\delta_{st}}}\\right)",
+     "note": "**פיתוח:** האנרגיה הפוטנציאלית של המסה, מהגובה ההתחלתי עד הנקודה הנמוכה ביותר, הופכת לעבודת הכוח הדינמי. לוקחים את השורש החיובי.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(8-48), (8-49), (8-50) מקדם הגברה דינמי",
+     "tex": "\\begin{gathered}DF = 1 + \\sqrt{1 + \\frac{2h}{\\delta_{st}}} \\\\[3pt] \\delta = DF\\cdot\\delta_{st} \\\\[3pt] \\sigma_{dyn} = DF\\cdot\\sigma_{st}\\end{gathered}",
+     "note": "**פיתוח:** הבעיה ליניארית, ולכן הכוח והמאמצים גדלים באותו יחס כמו השקיעה.",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(8-51), (8-52), (8-53) פגיעה אופקית במהירות v",
+     "tex": "\\begin{gathered}\\tfrac12P\\delta = \\tfrac12mv^2 = \\frac{1}{2g}mgv^2 \\;\\Rightarrow\\; \\delta^2 = \\frac{v^2}{g}\\delta_{st} \\;\\Rightarrow\\; \\delta = \\sqrt{\\frac{v^2}{g\\delta_{st}}}\\,\\delta_{st} \\\\[3pt] DF = \\sqrt{\\frac{v^2}{g\\delta_{st}}} = v\\sqrt{\\frac{k}{mg}}\\end{gathered}",
+     "note": "**פיתוח:** משווים לאנרגיה הקינטית במקום לאנרגיה הפוטנציאלית. δ_st = mg/k."
+    }
+   ]
+  },
+  {
+   "id": "c9",
+   "title": "פרק 9 — קריסת עמודים",
+   "blocks": [
+    {
+     "t": "h",
+     "md": "9-1 מבוא: עמוד קשיח עם קפיץ פיתול"
+    },
+    {
+     "t": "eq",
+     "label": "(9-1), (9-2) יציבות והעומס הקריטי",
+     "tex": "\\begin{gathered}\\Sigma M_A = Pl\\theta - k\\theta \\;\\begin{cases}>0 & P>k/l\\ \\text{unstable}\\\\ <0 & P<k/l\\ \\text{stable}\\\\ =0 & P=k/l\\ \\text{neutral}\\end{cases} \\\\[3pt] \\Rightarrow P_{cr} = \\frac kl\\end{gathered}",
+     "note": "**פיתוח:** מומנט הכוח P סביב הציר בזרוע lθ מול המומנט המחזיר של הקפיץ kθ, בהנחת זווית קטנה."
+    },
+    {
+     "t": "eq",
+     "label": "(9-3) ללא הנחת זווית קטנה",
+     "tex": "\\Sigma M_A = Pl\\sin\\theta - k\\theta = 0 \\;\\Rightarrow\\; \\frac{P}{k/l} = \\frac{\\theta}{\\sin\\theta}"
+    },
+    {
+     "t": "h",
+     "md": "9-2 קריסת עמודי אוילר"
+    },
+    {
+     "t": "eq",
+     "label": "(9-4), (9-5) המשוואה הדיפרנציאלית (פרקי-פרקי)",
+     "tex": "\\begin{gathered}M + Pv = 0,\\quad M = EIv'' \\;\\Rightarrow\\; v'' + \\lambda^2v = 0 \\\\[3pt] \\lambda^2 = \\frac{P}{EI}\\end{gathered}",
+     "note": "**פיתוח:** שיווי משקל מומנטים על קטע עמוד. בסמכים פרקיים אין ריאקציה רוחבית, ולכן אין גזירה בחתך."
+    },
+    {
+     "t": "eq",
+     "label": "(9-6) עד (9-10) הפתרון, הערכים העצמיים והאופנים",
+     "tex": "\\begin{gathered}v = A\\cos\\lambda x + B\\sin\\lambda x \\\\[3pt] \\begin{vmatrix}1&0\\\\\\cos\\lambda l&\\sin\\lambda l\\end{vmatrix} = 0 \\Rightarrow \\sin\\lambda l = 0 \\Rightarrow \\lambda_nl = n\\pi \\\\[3pt] P_n = \\frac{n^2\\pi^2EI}{l^2} \\\\[3pt] P_{cr} = \\frac{\\pi^2EI}{l^2},\\quad \\lambda_{cr} = \\frac\\pi l \\\\[3pt] v = B\\sin\\frac{\\pi x}{l} \\\\[3pt] v = B_n\\sin\\frac{n\\pi x}{l}\\end{gathered}",
+     "note": "**פיתוח:** תנאי השפה v(0) = v(l) = 0 נותנים מערכת הומוגנית. לפתרון לא טריוויאלי הדטרמיננטה מתאפסת. n = 1 נותן את הכוח הקריטי. I הוא מומנט האינרציה המינימלי, סביב אחד הצירים הראשיים. תמיכה רוחבית באמצע מאלצת את אופן n = 2 (כוח פי 4).",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(9-11) עד (9-17) עמוד רתום-פרקי",
+     "tex": "\\begin{gathered}R_B = V_A = \\frac{M_A}{l} \\\\[3pt] M + Pv + V_Ax - M_A = 0 \\;\\Rightarrow\\; v'' + \\lambda^2v = \\lambda^2\\frac{M_A}{P}\\left(1 - \\frac xl\\right) \\\\[3pt] v = A\\sin\\lambda x + B\\cos\\lambda x + \\frac{M_A}{P}\\left(1-\\frac xl\\right) \\\\[3pt] \\begin{pmatrix}0&1&\\frac1P\\\\ \\sin\\lambda l&\\cos\\lambda l&0\\\\ \\lambda&0&-\\frac{1}{Pl}\\end{pmatrix}\\begin{pmatrix}A\\\\B\\\\M_A\\end{pmatrix} = 0 \\\\[3pt] \\lambda l = \\tan\\lambda l \\;\\Rightarrow\\; \\lambda_{cr}l = 4.493 \\;\\Rightarrow\\; P_{cr} \\approx 2.05\\frac{\\pi^2EI}{l^2}\\end{gathered}",
+     "note": "**פיתוח:** הרתום יוצר מומנט M_A, ולכן יש גזירה בחתך. תנאי השפה: v(0) = 0, v(l) = 0, v'(0) = 0."
+    },
+    {
+     "t": "eq",
+     "label": "(9-18) קו הקריסה של עמוד רתום-פרקי",
+     "tex": "v = \\frac{M_A}{P}\\left[\\frac{1}{\\lambda_{cr}l}\\sin\\lambda_{cr}x - \\cos\\lambda_{cr}x + 1 - \\frac xl\\right]"
+    },
+    {
+     "t": "eq",
+     "label": "(9-19) עד (9-21) כוח הקריסה הכללי ואורך אקוויוולנטי",
+     "tex": "\\begin{gathered}P_{cr} = k\\frac{\\pi^2EI}{l^2} \\\\[3pt] k = \\left(\\frac{l}{l_e}\\right)^2 \\\\[3pt] P_{cr} = \\frac{\\pi^2EI}{l_e^2}\\end{gathered}",
+     "key": "central"
+    },
+    {
+     "t": "table",
+     "head": [
+      "עמוד אוילר",
+      "תנאי שפה",
+      "k",
+      "l_e"
+     ],
+     "rows": [
+      [
+       "1",
+       "רתום-רתום",
+       "4",
+       "l/2"
+      ],
+      [
+       "2",
+       "רתום בבסיס, ראש ללא סיבוב אך חופשי להזזה רוחבית",
+       "1",
+       "l"
+      ],
+      [
+       "3",
+       "רתום-חופשי",
+       "0.25",
+       "2l"
+      ],
+      [
+       "4",
+       "רתום-פרקי",
+       "2.05",
+       "0.698l"
+      ],
+      [
+       "5",
+       "פרקי-פרקי",
+       "1",
+       "l"
+      ]
+     ]
+    },
+    {
+     "t": "text",
+     "md": "**פיתוח:** l_e הוא המרחק בין נקודות שבהן המומנט מתאפס (נקודות פיתול, v'' = 0). בעמוד רתום-חופשי משלימים בתמונת ראי לעמוד באורך 2l. ככל שהאילוץ בקצוות קשיח יותר, כוח הקריסה גבוה יותר."
+    },
+    {
+     "t": "eq",
+     "label": "המשוואה מסדר רביעי",
+     "tex": "\\begin{gathered}\\frac{d^4v}{dx^4} + \\lambda^2\\frac{d^2v}{dx^2} = \\frac{q}{EI} \\\\[3pt] q=0:\\ v = C_1\\sin\\lambda x + C_2\\cos\\lambda x + C_3x + C_4\\end{gathered}",
+     "note": "**פיתוח:** הצבת v = Ce^(sx) נותנת s = 0, 0, ±jλ. עבור רתום-פרקי ארבעת תנאי השפה נותנים שוב tan λl = λl, ו-v = C_1\\[sin λx − λl cos λx + λl − λx\\]."
+    },
+    {
+     "t": "h",
+     "md": "9-3 תחום השימוש בנוסחת אוילר"
+    },
+    {
+     "t": "eq",
+     "label": "(9-22) מאמץ הקריסה ותמירות",
+     "tex": "\\begin{gathered}r = \\sqrt{\\frac IA} \\\\[3pt] \\sigma_{cr} = \\frac{P_{cr}}{A} = \\frac{\\pi^2EI}{l_e^2A} = \\frac{\\pi^2E}{(l_e/r)^2}\\end{gathered}",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(9-23) התמירות הקריטית",
+     "tex": "\\frac{\\pi^2E}{(l_e/r)^2} \\le \\sigma_y \\;\\Rightarrow\\; \\frac{l_e}{r} \\ge \\pi\\sqrt{\\frac{E}{\\sigma_y}} \\approx 100 \\quad (E = 200\\ \\text{GPa},\\ \\sigma_y = 200\\ \\text{MPa})",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(9-24) מודול משיקי בתחום הפלסטי (עמודים בינוניים)",
+     "tex": "\\sigma_{cr} = \\frac{\\pi^2E_t}{(l_e/r)^2}",
+     "note": "זה קירוב בלבד. בפועל משתמשים בטבלאות תכנון מהתקנים."
+    },
+    {
+     "t": "h",
+     "md": "9-4 קריסת קורה-עמוד"
+    },
+    {
+     "t": "eq",
+     "label": "(a), (b) המשוואות בשני השדות (כוח רוחבי F במרחק a)",
+     "tex": "\\begin{gathered}0\\le x\\le a:\\ v_1'' + \\lambda^2v_1 = -\\lambda^2\\frac{Fb}{Pl}x \\;\\Rightarrow\\; v_1 = A_1\\sin\\lambda x + B_1\\cos\\lambda x - \\frac{Fb}{Pl}x \\\\[3pt] a\\le x\\le l:\\ v_2'' + \\lambda^2v_2 = -\\lambda^2\\frac{Fa}{P}\\left(1-\\frac xl\\right) \\;\\Rightarrow\\; v_2 = A_2\\sin\\lambda x + B_2\\cos\\lambda x - \\frac{Fa}{P}\\left(1-\\frac xl\\right) \\\\[3pt] A_1 = \\frac{F}{\\lambda P}\\left[\\cos\\lambda a - \\frac{\\sin\\lambda a}{\\tan\\lambda l}\\right],\\quad B_1 = 0,\\quad A_2 = -\\frac{F}{\\lambda P}\\frac{\\sin\\lambda a}{\\tan\\lambda l},\\quad B_2 = \\frac{F}{\\lambda P}\\sin\\lambda a\\end{gathered}",
+     "note": "**פיתוח:** שני תנאי שפה ושני תנאי רציפות (v ו-v' ב-x = a). המערכת לא הומוגנית, ולכן יש שקיעה לכל P. הקבועים שואפים לאינסוף כש-tan λl = 0, ולכן P_cr = π²EI/l², כמו בעמוד בלי F."
+    },
+    {
+     "t": "eq",
+     "label": "(9-25), (9-26) כוח רוחבי באמצע",
+     "tex": "\\begin{gathered}v_1 = \\frac{F\\sin\\lambda x}{2P\\lambda\\cos(\\lambda l/2)} - \\frac{F}{2P}x \\\\[3pt] v_{\\max} = v_1\\!\\left(\\frac l2\\right) = \\frac{F}{2P\\lambda}\\left[\\tan\\frac{\\lambda l}{2} - \\frac{\\lambda l}{2}\\right]\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "מומנט מקסימלי ו-(9-27) מאמץ מקסימלי",
+     "tex": "\\begin{gathered}M_{\\max} = -\\frac{Fl}{4} - Pv_1\\!\\left(\\frac l2\\right) = -\\frac{F}{2\\lambda}\\tan\\frac{\\lambda l}{2} \\\\[3pt] \\sigma_{\\max} = \\frac PA + \\frac{M_{\\max}c}{I} = \\frac PA + \\frac{Fc}{2I\\lambda}\\tan\\frac{\\lambda l}{2}\\end{gathered}",
+     "note": "**פיתוח:** גוף חופשי של חצי עמוד. מאמץ הכפיפה מתווסף ללחיצה הישירה, כמו בהעמסה אקסצנטרית."
+    },
+    {
+     "t": "eq",
+     "label": "מקדם ביטחון בקורה-עמוד",
+     "note": "הקשר בין σ_max ל-P אינו ליניארי (P נמצא גם בתוך λ). הדרך הנכונה: מציבים σ_max = σ_y, פותרים את P_y, ומחלקים במקדם הביטחון: P_a = P_y/n. הדרך השגויה היא לחלק קודם את σ_y ב-n, כי היא נותנת כוח עבודה גבוה מדי."
+    },
+    {
+     "t": "h",
+     "md": "9-5 קריסת מסגרות"
+    },
+    {
+     "t": "eq",
+     "label": "עמוד פרקי-פרקי עם קפיץ פיתול בקצה B",
+     "tex": "\\begin{gathered}R = \\frac{M_B}{l},\\quad M_B = k\\theta_B \\\\[3pt] v'' + \\lambda^2v = \\lambda^2\\frac RPx \\;\\Rightarrow\\; v = A\\sin\\lambda x + B\\cos\\lambda x + \\frac RPx \\\\[3pt] v(0)=0,\\quad v(l)=0,\\quad v'(l) = -\\theta_B = -\\frac{Rl}{k} \\;\\Rightarrow\\; \\begin{pmatrix}0&1&0\\\\\\sin\\lambda l&\\cos\\lambda l&l\\\\\\lambda\\cos\\lambda l&-\\lambda\\sin\\lambda l&1+\\frac{Pl}{k}\\end{pmatrix}\\begin{pmatrix}A\\\\B\\\\R/P\\end{pmatrix}=0\\end{gathered}"
+    },
+    {
+     "t": "eq",
+     "label": "(9-28) משוואת הקריסה",
+     "tex": "\\tan\\lambda l = \\frac{\\lambda l}{1 + \\frac{Pl}{k}}",
+     "note": "**פיתוח:** המומנט המחזיר תלוי בדפורמציה, ולכן המערכת נשארת הומוגנית, כלומר בעיית ערכים עצמיים. כש-k גדול מאוד מקבלים tan λl = λl (עמוד 4). כש-k קטן מאוד מקבלים tan λl = 0 (עמוד 5).",
+     "key": "central"
+    },
+    {
+     "t": "eq",
+     "label": "(9-29) קורה כקפיץ פיתול (קורה CBD באורך 2l_1)",
+     "tex": "\\begin{gathered}k = \\frac{M_B}{\\theta_B} = \\frac{6EI}{l_1} \\\\[3pt] \\tan\\lambda l = \\frac{\\lambda l}{1 + \\frac{Pll_1}{6EI}} = \\frac{1}{\\frac{1}{\\lambda l} + \\frac{\\lambda l_1}{6}} \\;\\Rightarrow\\; \\tan\\lambda l\\left(\\frac{1}{\\lambda l} + \\frac{\\lambda l_1}{6}\\right) = 1\\end{gathered}",
+     "note": "**פיתוח:** מציבים את k של הקורה ב-(9-28) ומשתמשים ב-P = λ²EI. הזווית בצומת B חייבת להיות זהה בעמוד ובקורה."
+    },
+    {
+     "t": "eq",
+     "label": "עמוד רתום עם קפיץ ליניארי k בקצה השני",
+     "tex": "\\tan\\lambda l = \\lambda l\\left(1 - \\frac{P}{kl}\\right)"
+    }
+   ]
+  }
+ ]
+}

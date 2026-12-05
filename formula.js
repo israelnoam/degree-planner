@@ -38,7 +38,7 @@ const FS_SOURCES = [
 const FS_BLOCKS = {
   h: ['כותרת משנה', [['md', 'text', 'כותרת']]],
   kv: ['הגדרה: נוסחה', [['label', 'text', 'תווית (מודגשת)'], ['tex', 'tex', 'נוסחה (LaTeX)'], ['note', 'md', 'הערה אחרי הנוסחה']]],
-  eq: ['נוסחה ממורכזת', [['tex', 'tex', 'נוסחה (LaTeX)']]],
+  eq: ['נוסחה ממורכזת', [['label', 'text', 'כותרת (לא חובה)'], ['tex', 'tex', 'נוסחה (LaTeX)'], ['note', 'md', 'הסבר מתחת (לא חובה)'], ['key', 'select:regular,central', 'מסגרת (central=נוסחה מרכזית)']]],
   text: ['פסקה', [['md', 'md', 'טקסט (**מודגש**, $נוסחה$)']]],
   list: ['רשימה', [['items', 'lines', 'שורה לכל פריט'], ['style', 'select:square,bullet,num', 'סגנון']]],
   steps: ['סדר פעולות (סד״פ)', [['title', 'text', 'כותרת'], ['items', 'lines', 'שלב בכל שורה (**שם השלב:** הסבר)']]],
@@ -113,7 +113,7 @@ function fsBlockHtml(b) {
   switch (b.t) {
     case 'h': return `<div class="fb-h">${fsMd(b.md)}</div>`;
     case 'kv': return `<div class="fb-kv"><b>${fsMd(b.label)}${b.label ? ':' : ''}</b> <span class="fm">${fsTex(b.tex)}</span>${b.note ? ` <span class="fb-note">${fsMd(b.note)}</span>` : ''}</div>`;
-    case 'eq': return `<div class="fb-eq">${fsTex(b.tex, true)}</div>`;
+    case 'eq': return `<div class="fb-eq${b.key === 'central' ? ' central' : ''}">${b.label ? `<div class="fb-eqt">${fsMd(b.label)}</div>` : ''}${b.tex ? fsTex(b.tex, true) : ''}${b.note ? `<div class="fb-eqn">${fsMd(b.note)}</div>` : ''}</div>`;
     case 'text': return `<div class="fb-text">${fsMd(b.md)}</div>`;
     case 'list': {
       const tag = b.style === 'num' ? 'ol' : 'ul';
@@ -152,7 +152,8 @@ function fsUnits(sheet) {
   const units = [];
   (sheet.sections || []).forEach((s, si) => {
     if (s.hidden) return;
-    const blocks = (s.blocks || []).map((b, bi) => ({ b, bi })).filter(x => !x.b.hidden);
+    const blocks = (s.blocks || []).map((b, bi) => ({ b, bi })).filter(x => !x.b.hidden && (!sheet.onlyKey || x.b.key === 'central'));
+    if (sheet.onlyKey && !blocks.length) return;
     const title = `<h3 class="fs-sec" data-sec="${si}">${fsMd(s.title)}</h3>`;
     if (!blocks.length) { units.push({ html: title, si, bi: -1 }); return; }
     blocks.forEach(({ b, bi }, k) => units.push({ html: (k === 0 ? title : '') + `<div class="fs-blk" data-sec="${si}" data-blk="${bi}">${fsBlockHtml(b)}</div>`, si, bi, span: ['figure', 'image'].includes(b.t) && +b.span > 1 ? +b.span : 0 }));
@@ -235,8 +236,8 @@ async function fsLayout(sheet, host) {
   const fitWide = () => {
     wide.forEach(el => { el.style.fontSize = ''; });
     for (const el of wide) {
-      const box = el.closest('td') || el.closest('.fb-callout') || el.closest('.fs-unit');
-      const avail = box.clientWidth - (box.tagName === 'TD' ? 6 : box.classList.contains('fb-callout') ? 16 : 0);
+      const box = el.closest('td') || el.closest('.fb-callout') || el.closest('.fb-eq.central') || el.closest('.fs-unit');
+      const avail = box.clientWidth - (box.tagName === 'TD' ? 6 : box.classList.contains('fb-callout') || box.classList.contains('central') ? 16 : 0);
       const w = Math.max(el.getBoundingClientRect().width, el.scrollWidth); // display math is a full-width block
       if (w > avail) el.style.fontSize = (el.classList.contains('fm') ? 1 : 1.08) * Math.max(0.5, avail / w) + 'em';
     }
@@ -393,6 +394,7 @@ function renderSheetEditor(root, sheet) {
           <label class="fs-mini">עמודים <input id="fsPages" type="number" min="1" max="12" value="${+sheet.pages || 2}"></label>
           <label class="fs-mini">עמודות <select id="fsCols">${[2, 3, 4].map(n => `<option ${(+sheet.cols || 3) === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
           <label class="fs-mini"><input type="checkbox" id="fsAuto" ${sheet.autofit !== false ? 'checked' : ''}> התאמה אוטומטית</label>
+          ${sheet.onlyKey || secs.some(s => (s.blocks || []).some(b => b.key === 'central')) ? `<label class="fs-mini"><input type="checkbox" id="fsOnlyKey" ${sheet.onlyKey ? 'checked' : ''}> רק נוסחאות מרכזיות</label>` : ''}
           ${sheet.autofit === false ? `<label class="fs-mini">גודל <input id="fsScale" type="range" min="0.6" max="1.3" step="0.01" value="${+sheet.scale || 1}"></label>` : ''}
           <button class="btn" type="button" id="fsAi">✨ עזרה מ-AI</button>
           <button class="btn" type="button" id="fsFull" title="מסך מלא">⛶ מסך מלא</button>
@@ -439,6 +441,7 @@ function renderSheetEditor(root, sheet) {
   const save = patch => Store.put('sheet', sheet.id, patch);
   $('#fsBack', root).onclick = () => { fsSetFull(false); fsOpenId = null; render(); };
   $('#fsTitle', root).onchange = e => save({ title: e.target.value.trim() });
+  if ($('#fsOnlyKey', root)) $('#fsOnlyKey', root).onchange = e => save({ onlyKey: e.target.checked });
   $('#fsPages', root).onchange = e => save({ pages: Math.max(1, Math.min(12, +e.target.value || 2)) });
   $('#fsCols', root).onchange = e => save({ cols: +e.target.value });
   $('#fsAuto', root).onchange = e => save({ autofit: e.target.checked });
@@ -708,6 +711,7 @@ Current block JSON:\n${st.json}\n\nThe student asks: ${ask}\n\nReturn {"blocks":
         for (const [key, kind] of FS_BLOCKS[t][1]) {
           const el = form.elements[key]; if (!el) continue;
           const v = nb[key];
+          if (key === 'key' && v === undefined) continue; // the AI doesn't know about frames: keep the choice
           el.value = kind === 'lines' ? (v || []).join('\n') : kind === 'row' ? (v || []).join(' | ') : kind === 'rows' ? (v || []).map(r => r.join(' | ')).join('\n') : (v ?? '');
         }
         live();
@@ -2411,6 +2415,29 @@ function fsApplyExtras() {
   if (added) toast(`נוספו לנוסחאון של פיסיקה 2: קבועים בסיסיים ומשולש המעברים`);
   fsUpgradeP2();
   fsUpgradePde();
+  fsAddSolids2();
+}
+
+// ---------- the student's formula summary of Solid Mechanics 2 (034053), added once ----------
+// Fixed id, so two devices don't make two copies. It is stamped with a fixed old time, so a copy that was
+// edited or deleted on another device wins over a fresh one added here before the first sync.
+const FS_SOLIDS2_ID = 'solids2-lifshitz';
+const FS_SOLIDS2_TIME = Date.UTC(2026, 11, 4);
+let fsSolids2Busy = false;
+async function fsAddSolids2() {
+  const key = `sheet:${FS_SOLIDS2_ID}`;
+  if (Store.recs[key] || fsSolids2Busy) return;
+  fsSolids2Busy = true;
+  try {
+    const data = await (await fetch('formula-updates/solids2-lifshitz.json')).json();
+    if (!Array.isArray(data.sections) || !data.sections.length || Store.recs[key]) return;
+    const fu = Object.fromEntries(Object.keys(data).map(k => [k, FS_SOLIDS2_TIME]));
+    Store.recs[key] = { ...data, kind: 'sheet', id: FS_SOLIDS2_ID, u: FS_SOLIDS2_TIME, fu };
+    Store.persist();
+    Store.emit();
+    toast('📐 נוסף נוסחאון: ריכוז נוסחאות — מכניקת מוצקים 2');
+    if (currentView === 'formula' && !fsOpenId) render();
+  } catch { /* offline: try again next time */ } finally { fsSolids2Busy = false; }
 }
 
 // ---------- one-time update of the PDE sheet (104228), from the review of 2026-11-23 ----------
