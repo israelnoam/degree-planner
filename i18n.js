@@ -14,7 +14,7 @@ const EN = {
   'נק״ז בלימוד': 'credits in progress', 'לשבוע הקרוב': 'this week', 'באיחור': 'overdue', 'להיום': 'today',
   'משימות לשבוע הקרוב (כולל באיחור': 'Tasks for the coming week (incl. overdue', 'משימות לשבוע הקרוב': 'Tasks for the coming week',
   'מרכז ביצועים ונתוני תואר': 'Performance and degree data', 'מרכז ביצועים': 'Performance',
-  'חיפוש מהיר (Ctrl+K': 'Quick search (Ctrl+K', 'התראות': 'Notifications', 'התראות · סיכום שבועי חדש': 'Notifications · new weekly digest',
+  'התראות': 'Notifications', 'התראות · סיכום שבועי חדש': 'Notifications · new weekly digest',
   'יועץ תואר (AI': 'Degree advisor (AI', 'יועץ תואר': 'Degree advisor', 'סנכרון עם Google': 'Google sync',
   'לא מסונכרן': 'Not synced', 'התחבר מחדש': 'Reconnect', 'מסנכרן': 'Syncing', 'מסונכרן': 'Synced', 'שגיאת סנכרון': 'Sync error',
   'לא מקוון': 'Offline', 'סונכרן': 'Synced', 'סנכרון אוטומטי פעם ביום · לחץ לסנכרן עכשיו': 'Syncs automatically once a day · click to sync now',
@@ -316,9 +316,9 @@ const EN = {
   'בוחר קבוצות הרצאה ותרגול בלי התנגשויות, עם ימים חופשיים ושעת התחלה לבחירתך, ומדרג לפי הכי פחות ימים וחורים': 'Picks lecture and tutorial groups without clashes, with the days off and start time you choose, ranked by fewest days and gaps',
   'פרופיל אחד וגרסה מותאמת לכל משרה, לפי מילות המפתח במודעה – או עם AI. אפשר לייבא קו״ח קיים ולמלא השכלה מהתואר': 'One profile and a tailored version for each job, by the ad’s keywords – or with AI. You can import an existing CV and fill education from your degree',
   'ממוצע לפי סמסטר, תחזית הצטיינות דיקן ונשיא, וכמה נשאר עד סוף התואר': 'Average by semester, a Dean’s and President’s honors forecast, and how much is left in the degree',
-  'זהו': 'That’s it', 'אפשר להפעיל את הסיור שוב מ⚙️ הגדרות ← עזרה ומידע, או מהחיפוש המהיר (Ctrl+K). בהצלחה בתואר': 'You can run the tour again from ⚙️ Settings → Help and info, or from quick search (Ctrl+K). Good luck with your degree',
+  'זהו': 'That’s it', 'אפשר להפעיל את הסיור שוב מ⚙️ הגדרות ← עזרה ומידע. בהצלחה בתואר': 'You can run the tour again from ⚙️ Settings → Help and info. Good luck with your degree',
   'דלג': 'Skip', 'הקודם': 'Back', 'הבא': 'Next', 'סיום': 'Finish', 'יאללה, נתחיל': 'Let’s go',
-  'משימות לשבוע הקרוב ': 'Tasks for the coming week', 'חיפוש מהיר': 'Quick search', 'מפת הקורסים ': 'Course map',
+  'משימות לשבוע הקרוב ': 'Tasks for the coming week', 'מפת הקורסים ': 'Course map',
 
   // ---------- install guide and Client ID steps (split by bold text) ----------
   'היכנס ל': 'Go to', 'וצור פרויקט חדש': 'and create a new project', 'תחת': 'Under', 'הפעל את': 'enable', 'ו': 'and', 'ב': 'in',

@@ -1,6 +1,6 @@
-// Tools modelled on Semestero ME: command palette, course comparator, semester manager (with summer
+// Tools modelled on Semestero ME: course comparator, semester manager (with summer
 // semesters), notifications drawer, rights FAQ, exam calendar, timetable generator and map export.
-// Everything here is added on top of the other views; the header gets 🔍 🔔 🧰 buttons.
+// Everything here is added on top of the other views; the header gets 🔔 🤖 ⚙️ buttons.
 
 const DAY_IDX = { 'ראשון': 0, 'שני': 1, 'שלישי': 2, 'רביעי': 3, 'חמישי': 4, 'שישי': 5 };
 const MS_DAY = 86400000;
@@ -509,73 +509,6 @@ function openFaq() {
   });
 }
 
-// ---------- command palette (Ctrl+K) ----------
-let palette;
-function openPalette() {
-  if (!palette) {
-    palette = document.createElement('dialog');
-    palette.id = 'xPalette';
-    palette.innerHTML = '<input id="xpInput" placeholder="חפש קורס, משימה או פעולה…" autocomplete="off"><div id="xpList" role="listbox"></div>';
-    document.body.appendChild(palette);
-    palette.addEventListener('click', e => { if (e.target === palette) palette.close(); });
-  }
-  const input = $('#xpInput', palette), list = $('#xpList', palette);
-  let items = [], sel = 0;
-  const base = () => [
-    ...$$('#tabs button').map(b => ({ icon: b.firstElementChild?.textContent || '▫️', label: b.textContent.trim(), hint: 'מעבר ללשונית', run: () => go(b.dataset.view) })),
-    { icon: '⚖️', label: 'השוואת קורסים', hint: 'פעולה', run: () => openComparator() },
-    { icon: '📅', label: 'לוח מבחנים ומרווחים', hint: 'פעולה', run: openExamCalendar },
-    { icon: '✨', label: 'מחולל מערכות שעות', hint: 'פעולה', run: openTimetableGenerator },
-    { icon: '🗓️', label: 'ניהול סמסטרים וקיץ', hint: 'פעולה', run: openSemesterManager },
-    { icon: '🔔', label: 'התראות', hint: 'פעולה', run: openNotifications },
-    { icon: '📖', label: 'זכויות ושאלות נפוצות', hint: 'פעולה', run: openFaq },
-    { icon: '📸', label: 'ייצוא מפת הקורסים כתמונה', hint: 'פעולה', run: exportMapPng },
-    { icon: '🖨️', label: 'הדפסת התוכנית', hint: 'פעולה', run: printPlan },
-    { icon: '⭐', label: 'רשימת משאלות', hint: 'מעבר למסך', run: () => { plannerTab = 'wish'; go('planner'); } },
-    { icon: '🤖', label: 'יועץ תואר (AI)', hint: 'שאל על התואר שלך', run: () => openAdvisor() },
-    { icon: '💡', label: 'גלה קורס', hint: 'קורס שכדאי להכיר', run: () => discShow() },
-    { icon: '🧭', label: 'סיור באפליקציה', hint: 'מדריך', run: () => startTour() },
-    { icon: '🚀', label: 'צעדים ראשונים', hint: 'רשימת התחלה', run: () => reopenWelcome() },
-    { icon: '📚', label: 'קטלוג פקולטה', hint: 'תוכנית לימודים', run: () => openPlanPicker() },
-    { icon: '🔗', label: 'שלח את האפליקציה לחבר', hint: 'קישור', run: () => shareApp() },
-    { icon: '💬', label: 'יצירת קשר / הצעה לשיפור', hint: 'מייל', run: () => openFeedback() },
-    { icon: '⚙️', label: 'הגדרות', hint: 'מעבר למסך', run: () => go('settings') },
-  ];
-  const search = q => {
-    q = norm(q.trim());
-    if (!q) return base();
-    const out = base().filter(i => norm(i.label).includes(q));
-    courses().filter(c => norm(c.name).includes(q) || c.code.includes(q)).slice(0, 8)
-      .forEach(c => out.push({ icon: '🎓', label: c.name, hint: `${c.code} · ${fmt(c.credits)} נק״ז`, run: () => editCourse(c.code) }));
-    const have = new Set(courses().map(c => c.code));
-    ELECTIVES.filter(e => !have.has(e[0]) && (norm(e[1]).includes(q) || e[0].includes(q))).slice(0, 6)
-      .forEach(e => out.push({ icon: '🧩', label: e[1], hint: `בחירה ${LISTS[e[3]].short} · ${e[0]}`, run: () => { catQuery = e[0]; catFilter = 'all'; plannerTab = 'catalog'; go('planner'); } }));
-    Store.list('task').filter(t => norm(t.title).includes(q)).slice(0, 6)
-      .forEach(t => out.push({ icon: '📝', label: t.title, hint: t.due ? t.due.slice(0, 10) : 'משימה', run: () => editTask(t.id) }));
-    return out;
-  };
-  const draw = () => {
-    list.innerHTML = items.length ? items.map((it, i) => `<div class="xp-item ${i === sel ? 'on' : ''}" data-i="${i}" role="option"><span>${it.icon}</span><b>${esc(it.label)}</b><small class="muted">${esc(it.hint)}</small></div>`).join('')
-      : '<p class="muted" style="padding:14px">לא נמצא כלום.</p>';
-    $('.xp-item.on', list)?.scrollIntoView({ block: 'nearest' });
-  };
-  const choose = i => { const it = items[i]; if (!it) return; palette.close(); setTimeout(it.run, 30); };
-  input.value = '';
-  items = search(''); sel = 0; draw();
-  input.oninput = () => { items = search(input.value); sel = 0; draw(); };
-  input.onkeydown = e => {
-    if (e.key === 'ArrowDown') { sel = Math.min(items.length - 1, sel + 1); draw(); e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); draw(); e.preventDefault(); }
-    else if (e.key === 'Enter') { choose(sel); e.preventDefault(); }
-  };
-  list.onclick = e => { const el = e.target.closest('.xp-item'); if (el) choose(+el.dataset.i); };
-  if (!palette.open) palette.showModal();
-  input.focus();
-}
-document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette?.open ? palette.close() : openPalette(); }
-});
-
 // ---------- export / print ----------
 function exportMapPng() {
   if (currentView !== 'map') go('map');
@@ -629,7 +562,7 @@ function printPlan() {
 }
 
 // ---------- wiring: header buttons and per-view buttons ----------
-// Each tool lives on the screen it belongs to (map, planner, timetable, settings) and in the Ctrl+K palette.
+// Each tool lives on the screen it belongs to (map, planner, timetable, settings) .
 function addHeaderButtons() {
   const sync = $('#syncBtn');
   if (!sync || $('#xSearch')) return;
@@ -638,7 +571,6 @@ function addHeaderButtons() {
     b.id = id; b.type = 'button'; b.className = 'hbtn'; b.title = title; b.innerHTML = label + extra; b.onclick = fn;
     sync.before(b);
   };
-  mk('xSearch', '🔍', 'חיפוש מהיר (Ctrl+K)', openPalette);
   mk('xBell', '🔔', 'התראות', openNotifications, '<i class="badge" hidden></i>');
   mk('xAdvisor', '🤖', 'יועץ תואר (AI)', () => openAdvisor());
   mk('xSettings', '⚙️', 'הגדרות', () => go('settings'));

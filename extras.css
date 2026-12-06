@@ -1,4 +1,4 @@
-/* Styles for extras.js: header buttons, palette, comparator, generator, exam calendar, notifications, FAQ, print. */
+/* Styles for extras.js: header buttons, comparator, generator, exam calendar, notifications, FAQ, print. */
 .hbtn {
   position: relative; background: var(--panel); border: 1px solid var(--line); color: var(--text);
   border-radius: 10px; padding: 6px 10px; font-size: 1rem; cursor: pointer; line-height: 1;
@@ -14,13 +14,6 @@ dialog.wide { width: min(860px, calc(100vw - 24px)); }
 .tbl-wrap { overflow-x: auto; }
 .grow { flex: 1; min-width: 0; }
 
-/* command palette */
-#xPalette { width: min(560px, calc(100vw - 24px)); margin-top: 12vh; padding: 0; }
-#xpInput { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); padding: 14px 16px; font-size: 1.05rem; outline: none; }
-#xpList { max-height: 50vh; overflow-y: auto; }
-.xp-item { display: flex; gap: 10px; align-items: center; padding: 9px 16px; cursor: pointer; }
-.xp-item small { margin-inline-start: auto; }
-.xp-item.on, .xp-item:hover { background: var(--panel-2); }
 
 /* semester manager */
 .sem-mgr { display: grid; gap: 4px; }

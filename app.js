@@ -258,7 +258,6 @@ function go(view) {
   try { localStorage.setItem('pp_view', view); } catch {}
   $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === (['formula', 'cv'].includes(view) ? 'tools' : view)));
   // Performance and settings live in the header, not the tab bar.
-  $('#stats').classList.toggle('active', view === 'performance');
   $('#xSettings')?.classList.toggle('active', view === 'settings');
   render();
   window.scrollTo(0, 0);

@@ -59,15 +59,20 @@ button.tl-card { cursor: pointer; font: inherit; padding: 0; width: 100%; }
 .nb-meta b { font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Course cards (and Notability semester cards): the name on top, all the links inside. */
 .tl-courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; align-items: start; }
-.tl-course { background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; }
-.tl-cname { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 14px; border-radius: 13px 13px 0 0; border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--accent) 13%, var(--panel)); }
-.tl-cname b { font-size: .98rem; }
-.tl-course .link-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 10px 12px 12px; }
-.tl-course .link-row > .btn, .tl-course .tl-menu > summary { width: 100%; justify-content: center; text-align: center; white-space: normal; text-decoration: none; }
-.tl-course .link-row > * { align-self: stretch; }
-.tl-course .tl-menu { display: block; margin: 0; }
-.tl-course .tl-menu > summary { height: 100%; box-sizing: border-box; display: flex; align-items: center; }
+.tl-course { background: var(--panel-2); border: 1px solid var(--line); border-inline-start: 4px solid var(--accent); border-radius: 16px; padding: 12px 14px 14px; display: grid; gap: 10px; transition: border-color .15s, box-shadow .15s; }
+.tl-course:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: 0 6px 18px var(--shadow-soft); }
+.tl-cname { display: flex; flex-direction: column; gap: 2px; }
+.tl-cname b { font-size: 1.05rem; line-height: 1.3; }
+.tl-cname small { font-size: .78rem; letter-spacing: .03em; }
+.tl-course .link-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 10px 0 0; border-top: 1px dashed var(--line); }
+.tl-course .link-row > .btn, .tl-course .tl-menu > summary { border-radius: 99px; background: var(--panel); padding: 5px 11px; font-size: .8rem; font-weight: 600; text-decoration: none; }
+.tl-course .link-row > .btn:hover, .tl-course .tl-menu > summary:hover { border-color: var(--accent); }
+.tl-course .link-row > .btn.primary { background: var(--accent); }
+.tl-course .tl-menu { display: inline-block; margin: 0; }
+.tl-course .tl-menu > summary { display: inline-flex; align-items: center; gap: 4px; }
+.tl-hub { text-decoration: none; }
+.tl-grouphead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.tl-grouphead .tl-group { margin: 0; flex: 1; }
 /* 📚 study materials: a small menu under its button */
 .tl-menu { position: relative; display: inline-block; }
 .tl-menu > summary { list-style: none; cursor: pointer; }

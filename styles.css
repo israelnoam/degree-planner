@@ -363,6 +363,16 @@ dialog h2 { margin-bottom: 14px; }
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   .hide-sm { display: none; }
+  /* Top bar: never squeeze the stats beside the buttons. Wrap to two rows instead (logo + buttons, then stats). */
+  .topbar { flex-wrap: wrap; gap: 8px 10px; padding: 8px 16px; }
+  .stats { order: 3; flex-basis: 100%; justify-content: stretch; gap: 8px; }
+  .stat { flex: 1; min-width: 0; }
+  .stat small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .stat.progress { flex: 2.4; min-width: 0; }
+  .brand { margin-inline-end: auto; }
+  .sync-btn { margin-inline-start: 0; }
+  .tabs { padding-inline: 16px; gap: 6px; }
+  .tabs button { min-width: 0; padding-inline: 4px; font-size: .9rem; }
 }
 
 @media (max-width: 760px) {
@@ -669,7 +679,6 @@ h4.bucket-title { margin: 10px 0 6px; font-size: .85rem; }
 /* performance opens from the stats block, settings from a header icon */
 #stats { border-radius: 14px; transition: box-shadow .15s; }
 #stats:hover .stat:not(.tasks-stat) { border-color: var(--blue); }
-#stats.active .stat:not(.tasks-stat) { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; }
 .hbtn.active { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; }
 /* ---------- icon buttons whose panel opens on hover ---------- */
 .btn.icon-btn { padding: 8px 10px; font-size: 1.05rem; line-height: 1; position: relative; }

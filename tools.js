@@ -36,6 +36,7 @@ const TOOL_LINKS = [
   ['atidim-career', 'career', 'קריירה · עתידים', 'הפלטפורמה של רכזת הקריירה: מדריך, דגשים לקו״ח וראיונות', 'https://careeratidim2.netlify.app', '🚀', '#0284c7'],
   ['gitready', 'career', 'GitReady', 'סידור הפרויקטים שלך ב-GitHub לתיק עבודות', 'https://gitready-alpha.vercel.app/', '🐙', '#24292f'],
 ];
+const FORMULA_HUB_URL = 'https://claude.ai/artifact/XdbXJPTNcuydiuWS365pbc';
 const TOOL_GROUPS = { pinned: '📌 מוצמדים', study: '📖 לימודים', learn: '🎓 שיעורים ועזרה בלימודים', calc: '🧮 מחשבונים וכלי עזר', admin: '🧾 מנהלה וציונים', campus: '🏫 קמפוס ושירותים', career: '💼 קריירה', mine: '⭐ הקישורים שלי' };
 
 let toolsQuery = '';
@@ -51,15 +52,9 @@ function allToolLinks() {
 // My own web apps: the live site, and its source folder on the PC. A web page can't open a
 // local folder (browsers block file:// links), so the folder opens in VS Code or by its copied path.
 const MY_APPS = [
-  { id: 'learning-app', title: 'אפליקציית הלמידה שלי', url: 'https://noam-learning-app.israelnoam2001.workers.dev/',
-    folder: 'C:\\Users\\israe\\Projects\\curio', vscode: 'vscode://file/C:/Users/israe/Projects/curio',
-    logo: 'icons/logos/learning-app.svg', color: '#7c3aed' },
   { id: 'learning-helper', title: 'Learning Helper · מכניקת מוצקים 2מ', url: 'https://solids2-visual-lessons.vercel.app/',
     folder: 'C:\\Users\\israe\\Projects\\visual-learning-helper', vscode: 'vscode://file/C:/Users/israe/Projects/visual-learning-helper',
     logo: 'icons/logos/learning-helper.svg', color: '#2456c9' },
-  { id: 'steam-tables', title: 'טבלאות קיטור · תרמודינמיקה 1', url: 'https://israelnoam.github.io/steam-tables/',
-    folder: 'C:\\Users\\israe\\Projects\\steam-tables-calculator', vscode: 'vscode://file/C:/Users/israe/Projects/steam-tables-calculator',
-    logo: 'icons/logos/steam-tables.svg', color: '#0b6bcb' },
 ];
 
 function myAppCard(a) {
@@ -148,7 +143,8 @@ function renderTools(root) {
 
       ${pinned.length ? section('pinned', pinned) : ''}
 
-      <h3 class="tl-group">📖 הקורסים שלי הסמסטר</h3>
+      <div class="tl-grouphead"><h3 class="tl-group">📖 הקורסים שלי הסמסטר</h3>
+        <a class="btn small tl-hub" href="${esc(FORMULA_HUB_URL)}" target="_blank" rel="noopener" title="האתר שקלוד בנה: ריכוז הנוסחאות של כל הקורסים. נפתח כשמחוברים לחשבון Claude שלך">🌐 ריכוזי נוסחאות · כל הקורסים ↗</a></div>
       ${active.length ? `<div class="tl-courses">${active.map(courseToolsRow).join('')}</div>`
         : `<p class="muted">${toolsQuery ? 'אין קורס בלימוד שמתאים לחיפוש.' : 'סמן קורסים כ"בלימוד" במפת הקורסים, והקישורים שלהם (Moodle, Panopto, CheeseFork, פנגייה) יופיעו כאן.'}</p>`}
 
@@ -241,7 +237,6 @@ function courseToolsRow(c) {
     : `<button type="button" class="btn small" data-pfolder="${esc(c.code)}" title="בפעם הראשונה: הדבק את הקישור לתיקיית הקורס ב-Panopto">🎬 Panopto</button>`;
   const materials = [
     COURSE_SUMMARIES[c.code] ? `<button type="button" class="btn small" data-summary="${esc(c.code)}">📐 ריכוז נוסחאות</button>` : '',
-    COURSE_SITES[c.code] ? a('🌐 אתר הנוסחאות (Claude)', COURSE_SITES[c.code], 'title="האתר שקלוד בנה לקורס. נפתח כשמחוברים לחשבון Claude שלך"') : '',
     cdriveButtons(c),
     nbCount ? `<button type="button" class="btn small" data-nbopen="${esc(c.code)}">📓 מחברות (${nbCount})</button>` : '',
     `<button type="button" class="btn small ${nbSug ? 'primary' : ''}" data-nblink="${esc(c.code)}" title="בחירת תיקיות ה-Notability של הקורס">🔗 שיוך מחברות${nbSug ? ` (${nbSug} מוצעות)` : ''}</button>`,
