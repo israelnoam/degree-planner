@@ -109,11 +109,6 @@ function discCandidates() {
     if (skip(code) || courseByCode(code)) continue;
     out.push({ code, w: (short[list] ? 2.2 : 1) * (list === 'E' ? 0.7 : 1), pool: 'elective' });
   }
-  // Mandatory courses still ahead.
-  for (const c of courses()) {
-    if (c.status !== 'none' || courseCat(c) !== 'mandatory' || skip(c.code)) continue;
-    out.push({ code: c.code, w: 0.9, pool: 'mandatory' });
-  }
   // Other faculties, from the CheeseFork semesters loaded (only courses with a syllabus).
   const outside = [];
   for (const map of Object.values(CF.data)) {
@@ -140,7 +135,7 @@ function discPick(exclude = '') {
   // Ready cards for courses not in the loaded CheeseFork semesters still count.
   for (const [code, e] of Object.entries(DISC_CARDS || {})) {
     if (seen.has(code) || code === exclude || recent.has(code) || discRating(code) || isWished(code) || taken(code)) continue;
-    if (e.kind === 'mandatory' && !courseByCode(code)) continue;
+    if (e.kind === 'mandatory' || courseCat(courseByCode(code) || {}) === 'mandatory') continue;
     list.push({ code, w: e.kind === 'outside' ? 0.6 : 1, pool: e.kind });
   }
   const ready = list.filter(c => discReady(c.code));
