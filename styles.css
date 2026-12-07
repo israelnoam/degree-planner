@@ -507,6 +507,12 @@ dialog h2 { margin-bottom: 14px; }
   .pcols { grid-auto-columns: 78%; }
   .tabs button { font-size: .62rem; }
 }
+@media (max-width: 760px) {
+  /* six tabs: let two-word labels wrap to two lines so the whole text stays visible */
+  .tabs { gap: 0; padding-inline: 2px; }
+  .tabs button { flex: 1 1 0; min-width: 0; font-size: .6rem; line-height: 1.12; padding: 6px 0; text-align: center; white-space: nowrap; }
+  .tabs button span { font-size: 1.15rem; }
+}
 
 /* ---------- performance centre ---------- */
 #stats { cursor: pointer; }

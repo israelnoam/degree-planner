@@ -153,7 +153,7 @@ function openTasksStat() {
   const week = tasksWithin(7).length;
   const sub = [b.overdue.length ? `<em class="late">${b.overdue.length} באיחור</em>` : '', b.today.length ? `<em>${b.today.length} להיום</em>` : '']
     .filter(Boolean).join(' · ') || 'לשבוע הקרוב';
-  return `<div class="stat tasks-stat ${b.overdue.length ? 'has-late' : ''}" id="openTasksStat" role="button" tabindex="0" title="משימות לשבוע הקרוב (כולל באיחור)">
+  return `<div class="stat tasks-stat ${b.overdue.length ? 'has-late' : b.today.length ? 'has-today' : 'all-clear'}" id="openTasksStat" role="button" tabindex="0" title="משימות לשבוע הקרוב (כולל באיחור)">
     <b>${week}</b><small>${sub}</small></div>`;
 }
 
@@ -257,8 +257,6 @@ function go(view) {
   currentView = view;
   try { localStorage.setItem('pp_view', view); } catch {}
   $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === (['formula', 'cv'].includes(view) ? 'tools' : view)));
-  // Performance and settings live in the header, not the tab bar.
-  $('#xSettings')?.classList.toggle('active', view === 'settings');
   render();
   window.scrollTo(0, 0);
 }
@@ -1278,6 +1276,8 @@ function renderSettings(root) {
           ? `<button class="btn primary" id="syncNow">🔄 סנכרן עכשיו</button><button class="btn" id="reconnect">התחבר מחדש</button><button class="btn danger" id="disconnect">התנתק</button>`
           : `<button class="btn primary big" id="connect">התחבר עם Google</button>`}
       </div>
+      ${Sync.connected ? `<div class="set-row"><label class="check"><input type="checkbox" id="showUserName" ${settings().showUserName === false ? '' : 'checked'}> הצג את שם המשתמש המחובר בכותרת העליונה</label>
+        <label>שם להצגה (ברירת מחדל: השם בחשבון Google${Sync.user()?.name ? ` – ${esc(Sync.user().name)}` : ''})<input id="userNameCustom" maxlength="30" value="${esc(settings().userNameCustom || '')}" placeholder="${esc(Sync.user()?.name || '')}"></label></div>` : ''}
       ${Sync.connected ? `<p class="muted">הסנכרון האוטומטי רץ פעם ביום, בפתיחה הראשונה של האפליקציה באותו יום. בכל רגע אפשר ללחוץ "סנכרן עכשיו".</p>
       <label class="check"><input type="checkbox" id="syncOnEdit" ${settings().syncOnEdit ? 'checked' : ''}> סנכרן גם מיד אחרי כל שינוי (שימושי כשעובדים על שני מכשירים באותו יום)</label>` : ''}
       ${!isHttps ? '<p class="warn">⚠️ הסנכרון עובד רק כשהאפליקציה מוגשת מכתובת https (למשל GitHub Pages).</p>' : ''}
@@ -1362,6 +1362,8 @@ function renderSettings(root) {
   });
   $('#reconnect')?.addEventListener('click', () => { saveClientId(); Sync.authorize(); });
   $('#syncNow')?.addEventListener('click', () => Sync.syncOrAuth().then(() => render()));
+  $('#showUserName')?.addEventListener('change', e => { Store.put('meta', 'settings', { showUserName: e.target.checked }); renderUserChip(); });
+  $('#userNameCustom')?.addEventListener('change', e => { Store.put('meta', 'settings', { userNameCustom: e.target.value.trim() }); renderUserChip(); });
   $('#syncOnEdit')?.addEventListener('change', e => Store.put('meta', 'settings', { syncOnEdit: e.target.checked }));
   $('#disconnect')?.addEventListener('click', () => { if (confirm('לנתק את הסנכרון במכשיר הזה? הנתונים המקומיים יישארו.')) { Sync.disconnect(); render(); } });
   $('#totalCredits').onchange = e => Store.put('meta', 'settings', { totalCredits: +e.target.value || DEGREE_TOTAL_CREDITS });

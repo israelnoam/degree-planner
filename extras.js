@@ -573,12 +573,31 @@ function addHeaderButtons() {
   };
   mk('xBell', '🔔', 'התראות', openNotifications, '<i class="badge" hidden></i>');
   mk('xAdvisor', '🤖', 'יועץ תואר (AI)', () => openAdvisor());
-  mk('xSettings', '⚙️', 'הגדרות', () => go('settings'));
+  // Name of the signed-in Google user, next to the icons. Empty (and hidden) when nobody is signed in.
+  const chip = document.createElement('button');
+  chip.id = 'xUser'; chip.type = 'button'; chip.className = 'hbtn user-chip'; chip.hidden = true;
+  chip.onclick = () => go('settings');
+  sync.before(chip);
+  window.addEventListener('pp-user', renderUserChip);
+}
+
+// The name shown in the header: the name you typed in settings, else the Google account's name.
+function userDisplayName() {
+  if (!Sync.connected) return '';
+  const st = settings();
+  return (st.userNameCustom || '').trim() || Sync.user()?.name || '';
+}
+function renderUserChip() {
+  const chip = $('#xUser'); if (!chip) return;
+  const name = settings().showUserName === false ? '' : userDisplayName();
+  chip.hidden = !name;
+  chip.textContent = name ? '👤 ' + name : '';
+  chip.title = name ? 'מחובר כ-' + name : '';
+  if (Sync.connected && !Sync.user()) Sync.loadUser();
 }
 
 // Add buttons into the toolbars the views render.
 function injectViewButtons() {
-  $('#xSettings')?.classList.toggle('active', currentView === 'settings');
   const mapTb = $('.map-panel .toolbar .row');
   if (mapTb && !$('#xMapPng')) {
     mapTb.insertAdjacentHTML('afterbegin', '<button class="btn tip" id="xMapPng" type="button" aria-label="תמונה של המפה">📸</button><button class="btn tip" id="xMapCmp" type="button" aria-label="השוואת קורסים">⚖️</button>');
@@ -602,7 +621,7 @@ function injectViewButtons() {
 
 (() => {
   const baseRender = render;
-  render = function () { baseRender(); injectViewButtons(); updateBell(); };
+  render = function () { baseRender(); injectViewButtons(); updateBell(); renderUserChip(); };
   addHeaderButtons();
   // No render() here: tools.js and formula.js haven't loaded yet. The app's
   // DOMContentLoaded start-up (app.js) draws the first screen through this wrapper.

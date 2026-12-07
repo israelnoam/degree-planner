@@ -216,3 +216,43 @@ table.cmp th, table.cmp td { padding: 7px 8px; border-bottom: 1px solid var(--li
 .brand { font-weight: 700; }
 .brand img { width: 40px; height: 40px; }
 .brand span { font: 700 1.75rem/1 system-ui, -apple-system, "Segoe UI", "Rubik", "Heebo", Arial, sans-serif; letter-spacing: 0; }
+
+/* Signed-in user's name in the header (hidden when nobody is signed in). */
+.user-chip { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; flex: 0 1 auto; min-width: 0; }
+.user-chip[hidden] { display: none; }
+
+/* ---------- phones (~390px): nothing wider than the screen, no sideways scrolling ---------- */
+html, body { max-width: 100%; overflow-x: clip; }
+main, .panel, .toolbar > * { min-width: 0; }
+img, svg, video, canvas { max-width: 100%; }
+@media (max-width: 760px) {
+  /* Tab strips inside a panel scroll sideways within their own box instead of widening the page. */
+  .toolbar .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .toolbar .seg::-webkit-scrollbar { display: none; }
+  .toolbar .seg button { flex: none; white-space: nowrap; }
+  .toolbar { gap: 8px; }
+  /* Header: one tight row of icons (logo, buttons, name, sync), then the stats row. */
+  .topbar { gap: 5px; padding-inline: 10px; }
+  .hbtn { padding: 6px 7px; font-size: .95rem; }
+  .user-chip { max-width: 118px; font-size: .75rem; padding-inline: 8px; }
+  .stat small { font-size: .64rem; }
+  .panel { overflow-wrap: anywhere; }
+  body { font-size: 14px; }
+  main { padding-inline: 12px; }
+}
+
+/* Tasks number in the header (only the number is colored): red = overdue, yellow = due today, green = nothing overdue or due today. */
+.tasks-stat.has-late  { --ts: var(--red); }
+.tasks-stat.has-today { --ts: var(--accent); }
+.tasks-stat.all-clear { --ts: var(--green); }
+.tasks-stat.has-late b, .tasks-stat.has-today b, .tasks-stat.all-clear b { color: var(--ts); }
+
+/* Picture icon in the tab bar (timetable). */
+.tabs .tab-img { width: 1.25em; height: 1.25em; display: block; }
+
+/* Tab bar: every icon box and label identical (emoji and the picture icon alike). */
+.tabs button span { display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; font-size: 1.15rem; line-height: 1; flex: none; }
+.tabs .tab-img { width: 1.3rem; height: 1.3rem; object-fit: contain; }
+@media (max-width: 760px) {
+  .tabs button { height: 52px; justify-content: center; font-size: .6rem; line-height: 1.12; }
+}

@@ -8,6 +8,7 @@
 const LS_RECORDS = 'pp_records_v1';
 const LS_CLIENT_ID = 'pp_google_client_id';
 const LS_TOKEN = 'pp_google_token';
+const LS_USER = 'pp_google_user';
 const LS_CONNECTED = 'pp_google_connected';
 const LS_LAST_SYNC = 'pp_last_sync';
 const LS_SILENT_AT = 'pp_silent_auth_at';
@@ -302,6 +303,23 @@ const Sync = {
 
   redirectUri() { return location.origin + location.pathname; },
 
+  // Who is signed in: the Google account's display name, cached on this device.
+  // Asked from the Drive "about" call, which the existing drive.appdata permission already allows,
+  // so nobody has to approve anything new.
+  user() {
+    try { return JSON.parse(lsGet(LS_USER, 'null')) || null; } catch { return null; }
+  },
+  async loadUser() {
+    if (!this.token() || this._userLoading) return;
+    this._userLoading = true;
+    try {
+      const res = await this.api('https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)');
+      const { user } = await res.json();
+      if (user) lsSet(LS_USER, JSON.stringify({ name: user.displayName || '', email: user.emailAddress || '' }));
+    } catch {} finally { this._userLoading = false; }
+    window.dispatchEvent(new Event('pp-user'));
+  },
+
   // Full-page redirect (works inside installed PWAs on iOS, where popups don't).
   authorize(silent = false, extra = []) {
     if (!this.clientId) { this.setState('off', 'חסר Client ID'); return; }
@@ -345,7 +363,7 @@ const Sync = {
     if (t) fetch('https://oauth2.googleapis.com/revoke', {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: t }),
     }).catch(() => {});
-    lsSet(LS_TOKEN, null); lsSet(LS_CONNECTED, null);
+    lsSet(LS_TOKEN, null); lsSet(LS_CONNECTED, null); lsSet(LS_USER, null);
     this.fileId = null;
     this.setState('off');
   },
