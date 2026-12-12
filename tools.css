@@ -310,3 +310,13 @@ dialog.wide { width: min(980px, 96vw); max-width: 96vw; }
 .disc-foot label { margin-inline-start: auto; }
 .disc-rates { display: grid; gap: 4px; max-height: 55vh; overflow-y: auto; }
 .disc-rate { display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: var(--panel-2); border-radius: 8px; }
+
+/* the in-app formula sheet reader (tools.js) */
+dialog.sheet-view { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--bg); color: var(--text); }
+dialog.sheet-view[open] { display: flex; flex-direction: column; }
+.sv-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.sv-bar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-scroll { flex: 1; overflow: auto; padding: 8px; }
+.sv-pages { display: flex; flex-direction: column; align-items: center; gap: 10px; width: max-content; min-width: 100%; }
+.sv-pages canvas { display: block; background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
+.sv-scroll { scrollbar-gutter: stable; }

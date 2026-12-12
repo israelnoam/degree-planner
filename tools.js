@@ -37,6 +37,14 @@ const TOOL_LINKS = [
   ['gitready', 'career', 'GitReady', 'סידור הפרויקטים שלך ב-GitHub לתיק עבודות', 'https://gitready-alpha.vercel.app/', '🐙', '#24292f'],
 ];
 const FORMULA_HUB_URL = 'https://claude.ai/artifact/XdbXJPTNcuydiuWS365pbc';
+// The print PDFs of the sheets the formulas-sheet-creator skill makes: their file ids in
+// Drive. A new version saved over the same file keeps its id. A course without one gets
+// the app's generator.
+const SKILL_SHEETS = {
+  '034035': '1a8UCpG_gMMUOtEEUNjAFHeoXRWV3kXxH',
+  '034053': '1V3iZysr6VvLNiBsmBZ4Dm9usuWxe9Hjd',
+  '104228': '1p0J0icrh5q0BaKBkCgy1J9IxgZn4r0bd',
+};
 const TOOL_GROUPS = { pinned: '📌 מוצמדים', study: '📖 לימודים', learn: '🎓 שיעורים ועזרה בלימודים', calc: '🧮 מחשבונים וכלי עזר', admin: '🧾 מנהלה וציונים', campus: '🏫 קמפוס ושירותים', career: '💼 קריירה', mine: '⭐ הקישורים שלי' };
 
 let toolsQuery = '';
@@ -183,6 +191,10 @@ function renderTools(root) {
   bindNbSection(root); // the course rows' "📓 מחברות" buttons, and keeping the notebook list fresh
   bindCdrive(root);
   $$('[data-summary]', root).forEach(b => b.onclick = () => courseSummaryDialog(b.dataset.summary));
+  $$('[data-sheetpdf]', root).forEach(b => {
+    b.onclick = () => sheetPdfOpen(SKILL_SHEETS[b.dataset.sheetpdf], 'נוסחאון · ' + (courseByCode(b.dataset.sheetpdf)?.name || ''));
+    SheetPdf.prefetch(SKILL_SHEETS[b.dataset.sheetpdf]); // so it opens at once, offline too
+  });
   $$('[data-opensheet]', root).forEach(b => b.onclick = () => { fsOpenId = b.dataset.opensheet; go('formula'); });
   $$('[data-newsheet]', root).forEach(b => b.onclick = () => { go('formula'); fsNewSheet(b.dataset.newsheet); });
 
@@ -255,10 +267,123 @@ function courseToolsRow(c) {
         <summary class="btn small">📚 חומרי לימוד${nbSug ? ' <span class="nb-sug" title="יש תיקיות Notability מוצעות לשיוך">חדש</span>' : ''} ▾</summary>
         <div class="tl-menu-list">${materials.join('')}</div>
       </details>
-      ${sheet ? `<button type="button" class="btn small" data-opensheet="${esc(sheet.id)}">📐 הנוסחאון</button>`
+      ${SKILL_SHEETS[c.code] ? `<button type="button" class="btn small" data-sheetpdf="${esc(c.code)}" title="קובץ ה-PDF של הנוסחאון. נשמר במכשיר ונפתח כאן באפליקציה">📐 הנוסחאון</button>`
+        : sheet ? `<button type="button" class="btn small" data-opensheet="${esc(sheet.id)}">📐 הנוסחאון</button>`
         : `<button type="button" class="btn small" data-newsheet="${esc(c.code)}">📐 נוסחאון חדש</button>`}
     </div>
   </div>`;
+}
+
+// ---------- the course's formula sheet (PDF) ----------
+// Downloaded from Drive and kept on this device; downloaded again only when the file changed.
+const SheetPdf = {
+  db() {
+    this._db ||= new Promise((ok, no) => {
+      const r = indexedDB.open('pp_sheetpdf', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('f');
+      r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+    });
+    return this._db;
+  },
+  async tx(mode, fn) {
+    const db = await this.db();
+    return new Promise((ok, no) => { const q = fn(db.transaction('f', mode).objectStore('f')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+  },
+  saved(id) { return this.tx('readonly', s => s.get(id)).catch(() => null); },
+  canRead() { return Sync.connected && (Sync.hasScope('driveRead') || Sync.hasScope('driveWrite')); },
+  // The newest copy: Drive's when it can be asked, else the one saved here.
+  async get(id) {
+    const old = await this.saved(id);
+    if (!Sync.token() || !this.canRead() || !navigator.onLine) return old;
+    try {
+      const { modifiedTime } = await (await Sync.api(`${DRIVE_FILES}/${id}?fields=modifiedTime`)).json();
+      if (old?.mod === modifiedTime) return old;
+      const blob = await (await Sync.api(`${DRIVE_FILES}/${id}?alt=media`)).blob();
+      const rec = { mod: modifiedTime, blob: new Blob([blob], { type: 'application/pdf' }) };
+      await this.tx('readwrite', s => s.put(rec, id)).catch(() => {});
+      return rec;
+    } catch (e) {
+      if (old) return old;
+      throw e;
+    }
+  },
+  triedAt: {},
+  prefetch(id) {
+    if (!Sync.token() || !this.canRead() || Date.now() - (this.triedAt[id] || 0) < 10 * 60_000) return;
+    this.triedAt[id] = Date.now();
+    this.get(id).catch(() => {});
+  },
+};
+
+// A full-screen reader inside the app: the pages are drawn here (pdf.js), so nothing else opens.
+function sheetViewer(title) {
+  $('#sheetView')?.remove();
+  const dlg = document.createElement('dialog');
+  dlg.id = 'sheetView';
+  dlg.className = 'sheet-view';
+  dlg.innerHTML = `
+    <div class="sv-bar">
+      <b translate="no">${esc(title)}</b>
+      <button type="button" class="btn small" data-zoom="-1" aria-label="הקטנה">−</button>
+      <button type="button" class="btn small" data-zoom="1" aria-label="הגדלה">+</button>
+      <button type="button" class="btn small" data-close>✕ סגור</button>
+    </div>
+    <div class="sv-scroll" dir="ltr"><div class="sv-pages"><p class="muted">טוען…</p></div></div>`;
+  document.body.appendChild(dlg);
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.querySelector('[data-close]').onclick = () => dlg.close();
+  dlg.showModal();
+  return dlg;
+}
+
+async function sheetDraw(dlg, blob) {
+  const pdfjs = await loadPdfJs();
+  const doc = await pdfjs.getDocument({ data: await blob.arrayBuffer(), isEvalSupported: false }).promise;
+  const scroll = dlg.querySelector('.sv-scroll'), pages = dlg.querySelector('.sv-pages');
+  let zoom = 1, run = 0;
+  const draw = async () => {
+    const mine = ++run;
+    const width = Math.min(scroll.clientWidth - 16, 1000) * zoom;
+    const sharp = Math.min(window.devicePixelRatio || 1, 2);
+    const canvases = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n);
+      const viewport = page.getViewport({ scale: width * sharp / page.getViewport({ scale: 1 }).width });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.style.width = width + 'px';
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      if (mine !== run || !dlg.isConnected) return; // zoomed again, or closed
+      canvases.push(canvas);
+    }
+    pages.replaceChildren(...canvases);
+    scroll.scrollLeft = scroll.scrollWidth; // Hebrew starts at the right
+  };
+  dlg.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => {
+    zoom = Math.min(3, Math.max(1, zoom + 0.5 * b.dataset.zoom));
+    draw();
+  });
+  await draw();
+}
+
+async function sheetPdfOpen(id, title) {
+  const dlg = sheetViewer(title);
+  let rec = null, error = '';
+  try { rec = await SheetPdf.get(id); } catch (e) { error = e.message; }
+  if (!dlg.isConnected) return; // closed while loading
+  if (rec) {
+    try { await sheetDraw(dlg, rec.blob); }
+    catch (e) { dlg.close(); toast('לא הצלחתי להציג את הנוסחאון. ' + e.message); }
+    return;
+  }
+  dlg.close();
+  // Nothing saved yet, so Drive is needed: connect, or allow reading, once.
+  if (!Sync.connected) connectGoogle();
+  else if (!Sync.token()) toast('החיבור ל-Google פג. התחבר מחדש ונסה שוב.');
+  else if (!SheetPdf.canRead()) {
+    if (confirm('כדי להוריד את הנוסחאון, Google צריך לאשר לאפליקציה לקרוא קבצים מהדרייב (קריאה בלבד, חד-פעמי). אחרי האישור לחץ שוב על "הנוסחאון". להמשיך?')) Sync.authorize(false, ['driveRead']);
+  } else toast('לא הצלחתי להוריד את הנוסחאון. ' + (error || 'בדוק את החיבור ונסה שוב.'));
 }
 
 // ---------- the course's own syllabus file ----------

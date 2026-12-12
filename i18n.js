@@ -8,6 +8,10 @@
 // emoji/punctuation, the same way the text is split here.
 
 const EN = {
+  // ---------- course formula sheet (PDF) ----------
+  'כדי להוריד את הנוסחאון, Google צריך לאשר לאפליקציה לקרוא קבצים מהדרייב (קריאה בלבד, חד-פעמי). אחרי האישור לחץ שוב על "הנוסחאון". להמשיך?': 'To download the sheet, Google has to let the app read files in your Drive (read only, asked once). After allowing it, press the sheet button again. Continue?',
+  'החיבור ל-Google פג. התחבר מחדש ונסה שוב.': 'The Google connection expired. Reconnect and try again.',
+
   // ---------- header, tabs, navigation ----------
   'התואר שלי': 'My Degree', 'מפת קורסים': 'Course map', 'מפת הקורסים': 'Course map', 'תכנון תואר': 'Degree planning', 'משימות': 'Tasks',
   'מערכת שעות': 'Timetable', 'קו״ח': 'CV', 'קורות חיים': 'CV', 'הגדרות': 'Settings', 'ממוצע': 'Average', 'קורסים הושלמו': 'courses done',
