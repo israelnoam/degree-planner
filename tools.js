@@ -37,13 +37,13 @@ const TOOL_LINKS = [
   ['gitready', 'career', 'GitReady', 'סידור הפרויקטים שלך ב-GitHub לתיק עבודות', 'https://gitready-alpha.vercel.app/', '🐙', '#24292f'],
 ];
 const FORMULA_HUB_URL = 'https://claude.ai/artifact/XdbXJPTNcuydiuWS365pbc';
-// The print PDFs of the sheets the formulas-sheet-creator skill makes: their file ids in
-// Drive. A new version saved over the same file keeps its id. A course without one gets
-// the app's generator.
+// The sheet PDFs are found in Drive on their own (SheetDrive, below). These file ids are what
+// the button opens until Drive was searched on this device.
 const SKILL_SHEETS = {
   '034035': '1a8UCpG_gMMUOtEEUNjAFHeoXRWV3kXxH',
   '034053': '1V3iZysr6VvLNiBsmBZ4Dm9usuWxe9Hjd',
   '104228': '1p0J0icrh5q0BaKBkCgy1J9IxgZn4r0bd',
+  '114075': '1YGap1nNGCGsfPaW_rKgn7AtOW14IxZu4',
 };
 const TOOL_GROUPS = { pinned: '📌 מוצמדים', study: '📖 לימודים', learn: '🎓 שיעורים ועזרה בלימודים', calc: '🧮 מחשבונים וכלי עזר', admin: '🧾 מנהלה וציונים', campus: '🏫 קמפוס ושירותים', career: '💼 קריירה', mine: '⭐ הקישורים שלי' };
 
@@ -192,9 +192,10 @@ function renderTools(root) {
   bindCdrive(root);
   $$('[data-summary]', root).forEach(b => b.onclick = () => courseSummaryDialog(b.dataset.summary));
   $$('[data-sheetpdf]', root).forEach(b => {
-    b.onclick = () => sheetPdfOpen(SKILL_SHEETS[b.dataset.sheetpdf], 'נוסחאון · ' + (courseByCode(b.dataset.sheetpdf)?.name || ''));
-    SheetPdf.prefetch(SKILL_SHEETS[b.dataset.sheetpdf]); // so it opens at once, offline too
+    b.onclick = () => sheetPdfOpen(SheetDrive.id(b.dataset.sheetpdf), 'נוסחאון · ' + (courseByCode(b.dataset.sheetpdf)?.name || ''));
+    SheetPdf.prefetch(SheetDrive.id(b.dataset.sheetpdf)); // so it opens at once, offline too
   });
+  SheetDrive.refreshIfStale(courses().filter(c => c.status === 'active').map(c => c.code), () => { if (currentView === 'tools') render(); });
   $$('[data-opensheet]', root).forEach(b => b.onclick = () => { fsOpenId = b.dataset.opensheet; go('formula'); });
   $$('[data-newsheet]', root).forEach(b => b.onclick = () => { go('formula'); fsNewSheet(b.dataset.newsheet); });
 
@@ -267,7 +268,7 @@ function courseToolsRow(c) {
         <summary class="btn small">📚 חומרי לימוד${nbSug ? ' <span class="nb-sug" title="יש תיקיות Notability מוצעות לשיוך">חדש</span>' : ''} ▾</summary>
         <div class="tl-menu-list">${materials.join('')}</div>
       </details>
-      ${SKILL_SHEETS[c.code] ? `<button type="button" class="btn small" data-sheetpdf="${esc(c.code)}" title="קובץ ה-PDF של הנוסחאון. נשמר במכשיר ונפתח כאן באפליקציה">📐 הנוסחאון</button>`
+      ${SheetDrive.id(c.code) ? `<button type="button" class="btn small" data-sheetpdf="${esc(c.code)}" title="קובץ ה-PDF של הנוסחאון. נשמר במכשיר ונפתח כאן באפליקציה">📐 הנוסחאון</button>`
         : sheet ? `<button type="button" class="btn small" data-opensheet="${esc(sheet.id)}">📐 הנוסחאון</button>`
         : `<button type="button" class="btn small" data-newsheet="${esc(c.code)}">📐 נוסחאון חדש</button>`}
     </div>
@@ -312,6 +313,47 @@ const SheetPdf = {
     if (!Sync.token() || !this.canRead() || Date.now() - (this.triedAt[id] || 0) < 10 * 60_000) return;
     this.triedAt[id] = Date.now();
     this.get(id).catch(() => {});
+  },
+};
+
+// Which PDF is each course's sheet: looked up in Drive, in the folder "נוסחאון" inside the
+// course's folder (the one with the course number in its name), so a new sheet shows up
+// without changing the app. A file named "נוסחאון…" wins over "ריכוז נוסחאות…", which wins
+// over any other PDF; among equals, the newest.
+const LS_SHEETS = 'pp_sheets_v1';
+const SheetDrive = {
+  cache: null, // { code: fileId }
+  loading: null,
+  triedAt: 0,
+  load() { if (!this.cache) { try { this.cache = JSON.parse(lsGet(LS_SHEETS, '{}')) || {}; } catch { this.cache = {}; } } return this.cache; },
+  id(code) { return this.load()[code] || SKILL_SHEETS[code]; },
+  pick(files) {
+    const rank = f => f.name.startsWith('נוסחאון') ? 0 : f.name.startsWith('ריכוז נוסחאות') ? 1 : 2;
+    return files.sort((a, b) => rank(a) - rank(b) || b.modifiedTime.localeCompare(a.modifiedTime))[0]?.id;
+  },
+  async scan(codes) {
+    const folders = await NB.listAll(`name = 'נוסחאון' and mimeType = '${NB_FOLDER}' and trashed = false`, 'id,parents');
+    const found = {};
+    for (const parent of new Set(folders.flatMap(f => f.parents || []))) {
+      const { name } = await (await Sync.api(`${DRIVE_FILES}/${parent}?fields=name`)).json();
+      const code = codes.find(c => new RegExp(`(?<!\\d)(${c}|${toCode8(c)})(?!\\d)`).test(name));
+      if (!code) continue;
+      const inside = folders.filter(f => f.parents?.includes(parent)).map(f => `'${f.id}' in parents`).join(' or ');
+      (found[code] ||= []).push(...await NB.listAll(`(${inside}) and mimeType = 'application/pdf' and trashed = false`, 'id,name,modifiedTime'));
+    }
+    return Object.fromEntries(Object.entries(found).map(([code, files]) => [code, this.pick(files)]).filter(([, id]) => id));
+  },
+  // At most once in 10 minutes; onChange only when some course's sheet became another file.
+  refreshIfStale(codes, onChange) {
+    if (!codes.length || this.loading || Date.now() - this.triedAt < NB_STALE_MS) return;
+    if (!(SheetPdf.canRead() || NB.canRead()) || !Sync.token() || !navigator.onLine) return;
+    this.triedAt = Date.now();
+    this.loading = this.scan(codes).then(found => {
+      const before = codes.map(c => this.id(c)).join();
+      this.cache = found;
+      lsSet(LS_SHEETS, JSON.stringify(found));
+      if (codes.map(c => this.id(c)).join() !== before) setTimeout(onChange, 0);
+    }).catch(() => {}).finally(() => { this.loading = null; });
   },
 };
 
