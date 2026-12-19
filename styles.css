@@ -737,3 +737,19 @@ h4.bucket-title { margin: 10px 0 6px; font-size: .85rem; }
 .tc-labels { display: flex; gap: 14px; padding-inline-start: 28px; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
 .tc-labels div { flex: 1; text-align: center; font-size: .78rem; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .tc-plot, .tc-labels { gap: 8px; } .tc-labels div { font-size: .7rem; } }
+
+/* tasks tab: chart beside the list on wide screens, full width above it on phones */
+.tasks-layout { display: grid; gap: 14px; grid-template-columns: 1fr; }
+.tasks-layout .tasks-chart { order: -1; margin: 10px 0 0; }
+@media (min-width: 900px) {
+  .tasks-layout { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  .tasks-layout .tasks-chart { order: 0; position: sticky; top: 76px; --tc-h: 200px; padding: 10px; }
+  .tasks-chart .tc-sum { gap: 6px; margin-bottom: 8px; }
+  .tasks-chart .tc-sum > div { padding: 5px 2px; }
+  .tasks-chart .tc-sum b { font-size: 1.05rem; }
+  .tasks-chart .tc-sum span { font-size: .65rem; }
+  .tasks-chart .tc-plot, .tasks-chart .tc-labels { gap: 8px; padding-inline-start: 22px; }
+  .tasks-chart .tc-grid i { inset-inline: 22px 0; }
+  .tasks-chart .tc-grid em { inset-inline-start: -22px; font-size: .62rem; }
+  .tasks-chart .tc-labels div { font-size: .68rem; }
+}

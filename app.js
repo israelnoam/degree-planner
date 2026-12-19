@@ -697,7 +697,8 @@ function renderTasks(root) {
       </div>
       ${googleBar('tasks')}
       ${Sync.hookError ? errorNote('הסנכרון עם Google Tasks לא עובד', Sync.hookError) : ''}
-      ${tasksChart()}
+      <div class="tasks-layout">
+      <div class="tasks-main">
       <div class="filters">
         <div class="seg small">
           ${[['week', 'השבוע הקרוב'], ['open', 'כל הפתוחות'], ['done', 'בוצעו'], ['all', 'הכל']].map(([v, l]) => `<button data-f="${v}" class="${taskFilter === v ? 'on' : ''}">${l}</button>`).join('')}
@@ -706,6 +707,9 @@ function renderTasks(root) {
         <select id="fCourse"><option value="all">כל הקורסים</option>${usedCourses.map(c => `<option value="${esc(c)}" ${taskCourse === c ? 'selected' : ''}>${esc(courseLabel(c))}</option>`).join('')}</select>
       </div>
       ${taskFilter === 'open' || taskFilter === 'week' ? groupedOpenTasks(list, taskFilter === 'week') : list.length ? `<ul class="task-list">${list.map(taskItem).join('')}</ul>` : '<p class="empty">אין משימות כאן.</p>'}
+      </div>
+      ${tasksChart()}
+      </div>
     </section>`;
   $('#addTask').onclick = () => editTask(null);
   $$('.tc-col', root).forEach(c => {
