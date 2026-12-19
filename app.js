@@ -1317,6 +1317,12 @@ function renderSettings(root) {
     </section>
 
     <section class="panel">
+      <h2>🤖 AI · מפתח API</h2>
+      <p class="muted">המפתח משמש את יועץ התואר, התאמת קורות החיים והרדאר. הוא נשמר רק במכשיר הזה, כך שבכל מכשיר מזינים אותו פעם אחת.</p>
+      ${aiSettings()}
+    </section>
+
+    <section class="panel">
       <h2>⚙️ כללי</h2>
       <div class="set-row">
         <div class="field"><span class="field-label">ערכת צבעים</span>
@@ -1331,7 +1337,6 @@ function renderSettings(root) {
         <button class="btn" id="setShare">🔗 שלח את האפליקציה לחבר</button>
         <button class="btn" id="setTour">🧭 סיור באפליקציה</button>
         <button class="btn" id="setWelcome">🚀 צעדים ראשונים</button>
-        <button class="btn" id="setFaq">📖 זכויות ושאלות נפוצות</button>
         <a class="btn ghost" href="privacy.html" target="_blank" rel="noopener">🔒 פרטיות</a>
       </div>
       <p class="muted small" id="appVer">גרסת האפליקציה: <b>${esc(appVersion())}</b></p>
@@ -1350,6 +1355,7 @@ function renderSettings(root) {
       </details>
     </section>`;
   bindInstallGuide(root);
+  bindAiSettings(root);
   $('#toInstall', root)?.addEventListener('click', e => { e.preventDefault(); const d = $('#install', root); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth' }); } });
 
   const saveClientId = () => { Sync.clientId = $('#clientId').value; };
@@ -1377,7 +1383,6 @@ function renderSettings(root) {
   $$('[data-theme-pick]', root).forEach(b => b.onclick = () => { setTheme(b.dataset.themePick); render(); });
   $$('[data-lang-pick]', root).forEach(b => b.onclick = () => { if (b.dataset.langPick !== LANG) setLang(b.dataset.langPick); });
   $('#setTour').onclick = () => startTour();
-  $('#setFaq').onclick = () => openFaq();
   $('#setWelcome').onclick = () => reopenWelcome();
   $('#setShare').onclick = () => shareApp();
   $('#setContact').onclick = () => openFeedback();
@@ -1496,17 +1501,10 @@ window.addEventListener('DOMContentLoaded', () => {
   // few seconds. If the mark is still there, the last start froze (the page hung), so this
   // time open the course map instead of the screen that froze.
   const froze = lsGet(LS_BOOTING, '');
-  // The notice shows once per freeze: after it has been shown, later starts that still find
-  // a mark open the map quietly, until a start runs cleanly again.
-  const noticeShown = lsGet(LS_FREEZE_SHOWN, '');
+  // No notice is shown: a phone can close the page within seconds of opening (swiping the app
+  // away, a call), which left the mark behind and looked like a freeze that never happened.
   if (froze) {
     console.warn('[boot] last start froze on', froze);
-    if (!noticeShown) {
-      bootNotice = froze !== 'map'
-        ? `בפעם הקודמת האפליקציה נתקעה במסך "${VIEW_NAMES[froze] || froze}", אז נפתחה מפת הקורסים. אם זה חוזר במסך הזה, צלם ושלח.`
-        : 'בפעם הקודמת האפליקציה נתקעה כבר במפת הקורסים. אם זה חוזר, צלם ושלח.';
-      lsSet(LS_FREEZE_SHOWN, '1');
-    }
     currentView = 'map';
   }
   lsSet(LS_BOOTING, currentView);

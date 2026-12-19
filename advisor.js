@@ -160,13 +160,13 @@ function drawAdvisor() {
       <p>היועץ משתמש ב-Claude עם מפתח API משלך – אותו מפתח של התאמת קורות החיים.</p>
       <ol class="howto">
         <li>צור מפתח API ב-<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (נדרש חיוב לפי שימוש; שאלה עולה בדרך כלל כמה סנטים).</li>
-        <li>הדבק אותו בלשונית <b>קו״ח ← 🤖 הגדרות AI</b>. המפתח נשמר <b>רק במכשיר הזה</b>: הוא לא מסתנכרן ל-Google ולא נשלח לשום מקום חוץ מ-Anthropic.</li>
+        <li>הדבק אותו ב<b>הגדרות ← 🤖 AI · מפתח API</b>. המפתח נשמר <b>רק במכשיר הזה</b>: הוא לא מסתנכרן ל-Google ולא נשלח לשום מקום חוץ מ-Anthropic.</li>
       </ol>
       <button class="btn primary" type="button" id="advToSettings">🤖 להגדרות AI</button></div>`}`;
 
   $('#advClose', advisorDlg).onclick = () => advisorDlg.close();
   $('#advClear', advisorDlg)?.addEventListener('click', () => { if (!advisorBusy) { advisorMsgs = []; drawAdvisor(); } });
-  $('#advToSettings', advisorDlg)?.addEventListener('click', () => { advisorDlg.close(); cvTab = 'ai'; go('cv'); });
+  $('#advToSettings', advisorDlg)?.addEventListener('click', () => { advisorDlg.close(); go('settings'); });
   $$('[data-advq]', advisorDlg).forEach(b => b.onclick = () => askAdvisor(b.dataset.advq));
   const form = $('#advForm', advisorDlg), input = $('#advInput', advisorDlg);
   if (form) {

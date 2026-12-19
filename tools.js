@@ -146,6 +146,10 @@ function renderTools(root) {
           <span class="tl-main"><span class="tl-logo" style="--brand:#0f766e"><span class="tl-emoji">📄</span></span>
           <span class="tl-text"><b>מחולל קורות חיים</b><small>פרופיל אחד וגרסה מותאמת לכל משרה, עם AI. ייבוא קו״ח קיים והשכלה מהתואר.</small></span></span>
         </button>
+        <button type="button" class="tl-card tl-app" data-printmail style="--brand:#0369a1">
+          <span class="tl-main"><span class="tl-logo" style="--brand:#0369a1"><span class="tl-emoji">🖨️</span></span>
+          <span class="tl-text"><b>הדפסה בקמפוס במייל</b><small>בוחרים גודל, צבע וצדדים, והאפליקציה מכינה את המייל לכתובת הנכונה של מדפסות הטכניון.</small></span></span>
+        </button>
         ${MY_APPS.map(myAppCard).join('')}
       </div>
 
@@ -164,6 +168,7 @@ function renderTools(root) {
   const search = $('#toolsSearch', root);
   search.oninput = () => { toolsQuery = search.value; const pos = search.selectionStart; render(); const s = $('#toolsSearch'); s.focus(); s.setSelectionRange(pos, pos); };
   $('#toolsAdd', root).onclick = () => editCustomLink();
+  $('[data-printmail]', root).onclick = () => printMailDialog();
   $$('[data-copypath]', root).forEach(b => b.onclick = () => {
     const { folder } = MY_APPS.find(a => a.id === b.dataset.copypath);
     navigator.clipboard.writeText(folder)
@@ -719,4 +724,95 @@ const appTour = (steps, key) => startTour(0, steps, key);
 function maybeAppTour(steps, key) {
   if (lsGet(key) || (typeof tour !== 'undefined' && tour) || document.querySelector('dialog[open]')) return;
   setTimeout(() => { if (!lsGet(key) && !tour) startTour(0, steps, key); }, 600);
+}
+
+// ---------- 🖨️ Technion campus printing by email ----------
+// Each print type has its own address at campus.technion.ac.il (the table on the ASAT
+// "מכונות צילום ומדפסות" page). The mail's subject is your ID number; you then release the job
+// at any campus printer. A web page can't attach a file to a mail, so the app prepares the
+// recipient and subject and you attach the file (on a phone you can also share it from here).
+const PRINT_ASAT_URL = 'https://www.asat.org.il/academic/contents/print/%D7%9E%D7%9B%D7%95%D7%A0%D7%95%D7%AA_%D7%A6%D7%99%D7%9C%D7%95%D7%9D_%D7%95%D7%9E%D7%93%D7%A4%D7%A1%D7%95%D7%AA';
+const LS_PRINT = 'pp_print_v1'; // device-only: last choices (and the ID number only if you ask to keep it)
+// Only these combinations exist: A4 black-white (1/2/4 slides per page, single or double),
+// A4 colour (single only), A3 black-white (single or double), A3 colour (single only).
+function printAddress({ size, color, sides, up }) {
+  const side = sides === 'double' ? 'd' : 's';
+  const user = color
+    ? (size === 'A3' ? 'print.A3color' : 'print.color')
+    : size === 'A3' ? `print.A3bw${side}` : up > 1 ? `print.${up}pbw${side}` : `print.bw${side}`;
+  return `${user}@campus.technion.ac.il`;
+}
+
+function printMailDialog() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(LS_PRINT) || '{}'); } catch {}
+  const o = { size: saved.size || 'A4', color: !!saved.color, sides: saved.sides || 'double', up: saved.up || 1, id: saved.id || '', keepId: !!saved.id };
+  let file = null;
+  const norm = () => { // make the choice a combination that exists
+    if (o.size === 'A3') o.up = 1;
+    if (o.color) { o.sides = 'single'; o.up = 1; }
+  };
+  const save = () => { try { localStorage.setItem(LS_PRINT, JSON.stringify({ size: o.size, color: o.color, sides: o.sides, up: o.up, id: o.keepId ? o.id : '' })); } catch {} };
+  const seg = (name, opts, cur) => `<div class="seg">${opts.map(([v, l, dis]) => `<button type="button" data-pm="${name}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}" ${dis ? 'disabled' : ''}>${l}</button>`).join('')}</div>`;
+  const draw = form => {
+    norm(); save();
+    const noMulti = o.size === 'A3' || o.color;
+    $('#pmBody', form).innerHTML = `
+      <div class="field"><span class="field-label">גודל נייר</span>${seg('size', [['A4', 'A4'], ['A3', 'A3']], o.size)}</div>
+      <div class="field"><span class="field-label">צבע</span>${seg('color', [['0', '⚫ שחור-לבן'], ['1', '🎨 צבעוני']], o.color ? 1 : 0)}</div>
+      <div class="field"><span class="field-label">צדדים</span>${seg('sides', [['single', 'חד-צדדי'], ['double', 'דו-צדדי', o.color]], o.sides)}
+        ${o.color ? '<small class="muted">הדפסה צבעונית קיימת רק חד-צדדית.</small>' : ''}</div>
+      <div class="field"><span class="field-label">שקופיות בדף</span>${seg('up', [[1, '1'], [2, '2', noMulti], [4, '4', noMulti]], o.up)}
+        ${noMulti ? '<small class="muted">2 ו-4 שקופיות בדף: רק ב-A4 שחור-לבן.</small>' : ''}</div>
+      <label class="field"><span class="field-label">תעודת זהות (נכנסת לנושא המייל, ובעמדה מזינים אותה כדי לשחרר)</span>
+        <input id="pmId" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="9" placeholder="123456789" value="${esc(o.id)}"></label>
+      <label class="check"><input type="checkbox" id="pmKeep" ${o.keepId ? 'checked' : ''}> זכור במכשיר הזה (לא מסתנכרן ל-Google)</label>
+      <div class="field"><span class="field-label">הקובץ להדפסה (אופציונלי, לשיתוף מהטלפון)</span>
+        <input type="file" id="pmFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png">${file ? `<small class="muted">נבחר: <span dir="ltr">${esc(file.name)}</span></small>` : ''}</div>
+      <div class="card" style="margin:10px 0">
+        <div class="muted small">הכתובת לפי הבחירה שלך</div>
+        <b dir="ltr" translate="no" style="user-select:all">${esc(printAddress(o))}</b>
+        <div class="muted small" style="margin-top:6px">נושא המייל: <b dir="ltr" translate="no" id="pmSubj">${esc(o.id.trim() || '— הזן תעודת זהות —')}</b></div>
+      </div>
+      <div class="row wrap">
+        <button type="button" class="btn primary" id="pmMailto">📧 פתח מייל</button>
+        <button type="button" class="btn" id="pmGmail">Gmail</button>
+        <button type="button" class="btn" id="pmOutlook">Outlook (טכניון)</button>
+        ${navigator.share && file ? '<button type="button" class="btn" id="pmShare">📤 שתף את הקובץ…</button>' : ''}
+        <button type="button" class="btn" id="pmCopy">📋 העתק כתובת</button>
+      </div>
+      <p class="muted small">אי אפשר לצרף קובץ למייל מתוך אפליקציית רשת, אז המייל נפתח עם הכתובת והנושא, ואתה מצרף את הקובץ בעצמך ושולח.
+        אחרי השליחה: בעמדת הדפסה בקמפוס בוחרים "שחרור להדפסה", מזינים את תעודת הזהות ובוחרים את הקובץ. תשלום בעמדה, באשראי או בכרטיס הסטודנט.
+        <a href="${PRINT_ASAT_URL}" target="_blank" rel="noopener">ההנחיות באתר אס״ט ↗</a></p>`;
+    $$('[data-pm]', form).forEach(b => b.onclick = () => {
+      const k = b.dataset.pm, v = b.dataset.v;
+      if (k === 'size') o.size = v; else if (k === 'color') o.color = v === '1'; else if (k === 'sides') o.sides = v; else if (k === 'up') o.up = +v;
+      draw(form);
+    });
+    const idEl = $('#pmId', form);
+    idEl.oninput = () => { o.id = idEl.value.replace(/\D/g, ''); save(); $('#pmSubj', form).textContent = o.id || '— הזן תעודת זהות —'; };
+    $('#pmKeep', form).onchange = e => { o.keepId = e.target.checked; save(); };
+    $('#pmFile', form).onchange = e => { file = e.target.files[0] || null; draw(form); };
+    // Computed when clicked, so they always match the latest choices.
+    const mail = () => {
+      if (!/^\d{5,9}$/.test(o.id)) { toast('הזן תעודת זהות (ספרות בלבד) לנושא המייל'); idEl.focus(); return null; }
+      const text = `הדפסה: ${o.size}, ${o.color ? 'צבעוני' : 'שחור-לבן'}, ${o.sides === 'double' ? 'דו-צדדי' : 'חד-צדדי'}${o.up > 1 ? `, ${o.up} שקופיות בדף` : ''}.`;
+      return { to: printAddress(o), su: o.id, body: text };
+    };
+    const q = (m, sk) => `to=${encodeURIComponent(m.to)}&${sk}=${encodeURIComponent(m.su)}&body=${encodeURIComponent(m.body)}`;
+    $('#pmMailto', form).onclick = () => { const m = mail(); if (m) location.href = `mailto:${m.to}?subject=${encodeURIComponent(m.su)}&body=${encodeURIComponent(m.body)}`; };
+    $('#pmGmail', form).onclick = () => { const m = mail(); if (m) window.open(`https://mail.google.com/mail/?view=cm&fs=1&${q(m, 'su')}`, '_blank', 'noopener'); };
+    $('#pmOutlook', form).onclick = () => { const m = mail(); if (m) window.open(`https://outlook.office.com/mail/deeplink/compose?${q(m, 'subject')}`, '_blank', 'noopener'); };
+    $('#pmShare', form)?.addEventListener('click', async () => {
+      const m = mail(); if (!m) return;
+      try {
+        if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: m.su, text: `שלח אל ${m.to} עם הנושא ${m.su}` });
+        else toast('המכשיר לא מאפשר לשתף את הקובץ הזה. צרף אותו ידנית.');
+      } catch (e) { if (e?.name !== 'AbortError') toast('השיתוף נכשל. צרף את הקובץ ידנית.'); }
+    });
+    $('#pmCopy', form).onclick = () => { const a = printAddress(o); navigator.clipboard.writeText(a).then(() => toast('הכתובת הועתקה'), () => prompt('הכתובת:', a)); };
+  };
+  openModal(`<h2>🖨️ הדפסה בקמפוס במייל</h2>
+    <div id="pmBody"></div>
+    <div class="actions"><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>סגור</button></div>`, () => {}, draw);
 }
