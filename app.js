@@ -126,6 +126,9 @@ function computeStats() {
 // The header's height (it wraps to two rows on phones), so the Google sync bar can stick right under it.
 new ResizeObserver(([e]) => document.documentElement.style.setProperty('--topbar-h', `${Math.floor(e.target.getBoundingClientRect().height)}px`))
   .observe($('.topbar'));
+// Same for the tab bar: on wide screens it sticks under the header, so everything pinned below must clear both.
+new ResizeObserver(([e]) => document.documentElement.style.setProperty('--tabs-h', `${Math.floor(e.target.getBoundingClientRect().height)}px`))
+  .observe($('.tabs'));
 // The stats block (credits, average) is the way into the performance centre.
 $('#stats').addEventListener('click', () => go('performance'));
 $('#stats').title = 'מרכז ביצועים ונתוני תואר';
