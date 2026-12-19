@@ -635,6 +635,50 @@ function groupedOpenTasks(list, week = false) {
     <ul class="task-list">${items.map(taskItem).join('')}</ul>`).join('');
 }
 
+// Stacked column chart of open tasks, one column per course: red = overdue, yellow = due today through 3 days, green = the rest.
+function taskLevel(t) {
+  if (!t.due) return 'g';
+  const d = dueText(t);
+  if (d.overdue) return 'r';
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const due = new Date(t.due.length === 10 ? t.due + 'T00:00' : t.due); due.setHours(0, 0, 0, 0);
+  const days = Math.round((due - today) / 86_400_000);
+  return days <= 3 ? 'y' : 'g';
+}
+
+function tasksChart() {
+  const open = tasks().filter(t => !t.done);
+  if (!open.length) return '';
+  const rank = { r: 0, y: 1, g: 2 }, weight = { r: 100, y: 10, g: 1 };
+  const by = new Map();
+  for (const t of open) { const k = t.course || ''; if (!by.has(k)) by.set(k, []); by.get(k).push(t); }
+  const cols = [...by.entries()].map(([code, list]) => ({ code, list, score: list.reduce((s, t) => s + weight[taskLevel(t)], 0) }))
+    .sort((a, b) => b.score - a.score);
+  const max = Math.max(...cols.map(c => c.list.length));
+  const top = Math.max(4, Math.ceil(max / 4) * 4);
+  const names = { r: 'באיחור', y: 'היום עד 3 ימים', g: 'פתוחות' };
+  const count = { r: 0, y: 0, g: 0 };
+  open.forEach(t => count[taskLevel(t)]++);
+  const H = 'calc((var(--tc-h) - 28px)';
+  const grid = [0, 1, 2, 3, 4].map(i => `<i style="bottom:${H} * ${i / 4})"><em>${top * i / 4}</em></i>`).join('');
+  const columns = cols.map(({ code, list }) => {
+    const segs = ['r', 'y', 'g'].map(l => {
+      const items = list.filter(t => taskLevel(t) === l).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+      if (!items.length) return '';
+      const tip = `${names[l]}: ` + items.map(t => `${t.title}${t.due ? ' (' + dueText(t).dateStr + ')' : ''}`).join(' · ');
+      return `<div class="tc-seg ${l}" style="height:calc(${H} * ${items.length / top}) - 2px)" title="${esc(tip)}">${items.length}</div>`;
+    }).join('');
+    return `<div class="tc-col" data-course="${esc(code)}" role="button" tabindex="0"><div class="tc-tot">${list.length}</div><div class="tc-stack">${segs}</div></div>`;
+  }).join('');
+  const labels = cols.map(({ code }) => `<div>${esc(code ? courseLabel(code) : 'בלי קורס')}</div>`).join('');
+  return `
+    <div class="tasks-chart">
+      <div class="tc-sum">${['r', 'y', 'g'].map(l => `<div class="${l}"><b>${count[l]}</b><span>${names[l]}</span></div>`).join('')}</div>
+      <div class="tc-plot"><div class="tc-grid">${grid}</div>${columns}</div>
+      <div class="tc-labels">${labels}</div>
+    </div>`;
+}
+
 let taskFilter = 'open', taskType = 'all', taskCourse = 'all';
 function renderTasks(root) {
   let list = tasks();
@@ -653,6 +697,7 @@ function renderTasks(root) {
       </div>
       ${googleBar('tasks')}
       ${Sync.hookError ? errorNote('הסנכרון עם Google Tasks לא עובד', Sync.hookError) : ''}
+      ${tasksChart()}
       <div class="filters">
         <div class="seg small">
           ${[['week', 'השבוע הקרוב'], ['open', 'כל הפתוחות'], ['done', 'בוצעו'], ['all', 'הכל']].map(([v, l]) => `<button data-f="${v}" class="${taskFilter === v ? 'on' : ''}">${l}</button>`).join('')}
@@ -663,6 +708,10 @@ function renderTasks(root) {
       ${taskFilter === 'open' || taskFilter === 'week' ? groupedOpenTasks(list, taskFilter === 'week') : list.length ? `<ul class="task-list">${list.map(taskItem).join('')}</ul>` : '<p class="empty">אין משימות כאן.</p>'}
     </section>`;
   $('#addTask').onclick = () => editTask(null);
+  $$('.tc-col', root).forEach(c => {
+    const pick = () => { taskFilter = 'open'; taskCourse = c.dataset.course || 'all'; render(); };
+    c.onclick = pick; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+  });
   bindGoogleBar(root);
   $$('[data-f]', root).forEach(b => b.onclick = () => { taskFilter = b.dataset.f; render(); });
   $('#fType').onchange = e => { taskType = e.target.value; render(); };
