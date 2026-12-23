@@ -405,6 +405,7 @@ const EN = {
   '⏳ Claude קורא את החוברת… זה לוקח בדרך כלל דקה-שתיים. אפשר להמשיך להשתמש באפליקציה, רק אל תסגור את החלון הזה.': '⏳ Claude is reading the booklet… this usually takes a minute or two. Don’t close this window.',
   'הקובץ לא נקרא. זה קובץ תוכנית (JSON) שיוצא מהאפליקציה?': 'Couldn’t read the file. Is it a plan file (JSON) exported from the app?', 'זה לא קובץ תוכנית לימודים של האפליקציה.': 'This isn’t a study-plan file from the app.', 'אין קורסים בקובץ.': 'There are no courses in the file.',
   'התשובה נחתכה. בחר פחות עמודים (רק עמודי התוכנית המומלצת) ונסה שוב.': 'The answer was cut off. Pick fewer pages (only the recommended-plan pages) and try again.',
+  'התשובה לא התאימה למבנה הנדרש. נסה שוב.': 'The answer did not match the required format. Try again.',
   'לא מצאתי תוכנית מומלצת בעמודים האלה. בדוק שבחרת את העמודים עם הטבלאות לפי סמסטר.': 'I found no recommended plan on these pages. Check that you picked the pages with the per-semester tables.',
   'הנדסת מכונות · תוכנית מומלצת תשפ״ו': 'Mechanical Engineering · recommended plan 2025–26', 'הנדסת מכונות (ברירת מחדל)': 'Mechanical Engineering (default)',
   'תוכנית:': 'Plan:', 'שנת התחלה (סמסטר חורף)': 'Start year (winter semester)', 'אפס לתוכנית ברירת המחדל': 'Reset to the default plan',

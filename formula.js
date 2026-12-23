@@ -1211,14 +1211,16 @@ function fsFixTex(v, key) {
   return v;
 }
 
-// Tokens and estimated cost. USD per million tokens for CV_MODEL (Claude Opus 5.5): input, output,
+// Tokens and estimated cost. USD per million tokens for CV_MODEL (Claude Opus 5.6): input, output,
 // reading the cached sources, writing them to the cache. An estimate: the bill is in your Anthropic account.
 const FS_PRICE = { in: 4, out: 20, read: 0.2, write: 5 };
-// The course digest is a distilling job (read everything, keep the substance): Claude Sonnet 5.5
+// The course digest is a distilling job (read everything, keep the substance): Claude Sonnet 5.6
 // does it well at half the price of Opus, and it is where most of the tokens go. The sheet itself
 // (plan, sections, check) stays on Opus.
-const FS_DIGEST_MODEL = 'claude-sonnet-5-5';
-const FS_PRICES = { 'claude-opus-5-5': FS_PRICE, 'claude-sonnet-5-5': { in: 2, out: 10, read: 0.1, write: 2.5 } };
+const FS_DIGEST_MODEL = 'claude-sonnet-5-6';
+const FS_SONNET_PRICE = { in: 2, out: 10, read: 0.1, write: 2.5 };
+// 5.5 stays listed: a declined request can fall back to it, and a batch sent before the switch can still return.
+const FS_PRICES = { 'claude-opus-5-6': FS_PRICE, 'claude-sonnet-5-6': FS_SONNET_PRICE, 'claude-opus-5-5': FS_PRICE, 'claude-sonnet-5-5': FS_SONNET_PRICE };
 const fsUsdOf = (u, p) => ((u.in || 0) * p.in + (u.out || 0) * p.out + (u.read || 0) * p.read + (u.write || 0) * p.write) / 1e6;
 // Adds one answer's tokens, and its cost at the price of the model that wrote it (half in a batch).
 function fsAddUsage(total, u, model) {
@@ -1496,7 +1498,7 @@ function fsDigestDialog(code0) {
   const hasKey = !!claudeKey();
   openModal(`<h2>📚 תקציר קורס</h2>
     <p class="muted">שלב הכנה, פעם אחת לכל קורס: Claude קורא את כל החומרים וכותב מסמך מרוכז אחד (נוסחאות, סימונים, סד״פ, סוגי שאלות). אחר כך כל נוסחאון של הקורס נכתב מהתקציר במקום מכל החומרים, וזה חוסך את רוב עלות הקלט. מה שלא נכנס לתקציר לא יגיע לנוסחאון, אז אפשר לקרוא ולתקן אותו כאן.</p>
-    <p class="muted small">התקציר נכתב ב-Claude Sonnet 5.5 (זיקוק, בחצי מחיר); הנוסחאון עצמו ב-Opus 5.5. סריקה של חומר שיש לו גם קובץ מוקלד (אותו סוג ואותם מספרים בשם, למשל "הרצאה 3 סרוקה" ו"הרצאה 3") מדולגת אוטומטית.</p>
+    <p class="muted small">התקציר נכתב ב-Claude Sonnet 5.6 (זיקוק, בחצי מחיר); הנוסחאון עצמו ב-Opus 5.6. סריקה של חומר שיש לו גם קובץ מוקלד (אותו סוג ואותם מספרים בשם, למשל "הרצאה 3 סרוקה" ו"הרצאה 3") מדולגת אוטומטית.</p>
     <label class="field"><span class="field-label">קורס</span><select name="course" id="fsCourse">
       ${active.length ? `<optgroup label="בלימוד">${active.map(opt).join('')}</optgroup>` : ''}
       <optgroup label="כל הקורסים">${list.filter(c => c.status !== 'active').map(opt).join('')}</optgroup></select></label>

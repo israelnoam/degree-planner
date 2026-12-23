@@ -10,7 +10,7 @@
 
 const ANTHROPIC_SDK_URL = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@0.133.0/+esm';
 const MAMMOTH_URL = 'https://cdn.jsdelivr.net/npm/mammoth@1.13.0/mammoth.browser.min.js';
-const CV_MODEL = 'claude-opus-5-5';
+const CV_MODEL = 'claude-opus-5-6';
 const LS_CLAUDE_KEY = 'pp_claude_key'; // device-only, never synced
 
 const CV_SECTIONS = {
@@ -318,6 +318,7 @@ async function callClaudeJson(system, prompt, schema) {
   });
   if (response.stop_reason === 'refusal') throw new Error('הבקשה נדחתה על ידי Claude' + (response.stop_details?.explanation ? `: ${response.stop_details.explanation}` : ''));
   if (response.stop_reason === 'max_tokens') throw new Error('התשובה נחתכה (ארוכה מדי). נסה לקצר את הנתונים.');
+  if (response.stop_reason === 'schema_enforcement_failed') throw new Error('התשובה לא התאימה למבנה הנדרש. נסה שוב.');
   const text = response.content.filter(b => b.type === 'text').map(b => b.text).join('');
   return JSON.parse(text);
 }

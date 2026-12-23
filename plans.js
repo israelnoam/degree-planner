@@ -235,6 +235,7 @@ async function plansFromBooklet(file, pagesText) {
   }).finalMessage();
   if (msg.stop_reason === 'refusal') throw new Error('הבקשה נדחתה על ידי Claude');
   if (msg.stop_reason === 'max_tokens') throw new Error('התשובה נחתכה. בחר פחות עמודים (רק עמודי התוכנית המומלצת) ונסה שוב.');
+  if (msg.stop_reason === 'schema_enforcement_failed') throw new Error('התשובה לא התאימה למבנה הנדרש. נסה שוב.');
   const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
   const tracks = (JSON.parse(text).tracks || []).map(t => cleanPlan({ ...t, id: uid() })).filter(t => t.courses.length);
   if (!tracks.length) throw new Error('לא מצאתי תוכנית מומלצת בעמודים האלה. בדוק שבחרת את העמודים עם הטבלאות לפי סמסטר.');

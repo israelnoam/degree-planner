@@ -95,6 +95,7 @@ async function runRadar({ quiet = false } = {}) {
       if (final.stop_reason !== 'pause_turn') break;
     }
     if (final.stop_reason === 'refusal') throw new Error('הבקשה נדחתה על ידי Claude');
+    if (final.stop_reason === 'schema_enforcement_failed') throw new Error('התשובה לא התאימה למבנה הנדרש. נסה שוב.');
     const call = assistant.find(b => b.type === 'tool_use' && b.name === RADAR_TOOL.name);
     if (!call) throw new Error('החיפוש לא הסתיים ברשימה. נסה שוב.');
     const prev = new Set(radarData().items.map(x => x.url));
