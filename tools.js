@@ -113,6 +113,75 @@ function toolsMatch(...parts) {
   return !q || parts.some(p => String(p || '').toLowerCase().includes(q));
 }
 
+// 🤖 Formula sheets are built and updated by the Claude skill "formulas-sheet-creator". A web page
+// can't run a skill itself, so this opens a new Claude chat with the request already written.
+function sheetSkillDialog(code = '') {
+  const list = courses().filter(c => c.status === 'active' || c.code === code);
+  if (!list.length) return toast('סמן קודם קורס כ"בלימוד"');
+  openModal(`<h2>📐 נוסחאון עם Claude</h2>
+    <p class="muted">נפתחת שיחה חדשה ב-Claude עם הבקשה כתובה, שמפעילה את הסקיל של הנוסחאון. נשאר רק לשלוח.</p>
+    <label class="field"><span class="field-label">קורס</span><select name="course">${list.map(c => `<option value="${esc(c.code)}" ${c.code === code ? 'selected' : ''}>${esc(c.name)} (${esc(c.code)})</option>`).join('')}</select></label>
+    <label class="field"><span class="field-label">מה לעשות?</span><select name="mode"><option value="update">לעדכן את הנוסחאון הקיים</option><option value="new">לבנות נוסחאון חדש</option></select></label>
+    <label class="field"><span class="field-label">דגשים (לא חובה)</span><textarea name="notes" rows="3"></textarea></label>
+    <div class="actions"><button class="btn" value="cancel" formnovalidate>ביטול</button><button class="btn primary" value="go">פתח ב-Claude</button></div>`, (action, fd) => {
+    const c = courseByCode(fd.get('course'));
+    const notes = String(fd.get('notes') || '').trim();
+    const text = `השתמש בסקיל formulas-sheet-creator ו${fd.get('mode') === 'new' ? 'בנה נוסחאון חדש' : 'עדכן את הנוסחאון'} לקורס ${c.name} (${c.code}). `
+      + `קח את חומרי הקורס והנוסחאון הקיים מהדרייב, ושמור את ה-PDF בתיקיית "נוסחאון" של הקורס, על הקובץ הקיים.${notes ? ` דגשים: ${notes}` : ''}`;
+    navigator.clipboard?.writeText(text).catch(() => {});
+    window.open('https://claude.ai/new?q=' + encodeURIComponent(text), '_blank', 'noopener');
+  });
+}
+
+// 💬 Muse (Milo) on WhatsApp. The number stays in the synced settings, never in this public code.
+function museOpen(change = false) {
+  let link = settings().museLink;
+  if (!link || change) {
+    const v = (prompt('מספר הווטסאפ של מיוז (עם קידומת, למשל 972501234567), או קישור מלא לשיחה:', link || '') || '').trim();
+    if (!v) return;
+    link = /^https:\/\//.test(v) ? v : 'https://wa.me/' + v.replace(/\D/g, '').replace(/^0/, '972');
+    Store.put('meta', 'settings', { museLink: link });
+    render();
+    return toast('הקישור נשמר. לחיצה נוספת תפתח את השיחה');
+  }
+  window.open(link, '_blank', 'noopener');
+}
+
+// 💼 Jobs found by the daily search agent on the PC. It writes JOBS_FILE to Drive; the app only reads it.
+const JOBS_FILE = 'degree-planner-jobs.json';
+const LS_JOBS = 'pp_jobs_v1', LS_JOBS_SEEN = 'pp_jobs_seen_v1';
+const Jobs = {
+  triedAt: 0,
+  list() { try { return JSON.parse(lsGet(LS_JOBS, '[]')) || []; } catch { return []; } },
+  seen() { try { return new Set(JSON.parse(lsGet(LS_JOBS_SEEN, '[]'))); } catch { return new Set(); } },
+  fresh() { const s = this.seen(); return this.list().filter(j => !s.has(j.link)); },
+  markSeen() { lsSet(LS_JOBS_SEEN, JSON.stringify(this.list().map(j => j.link))); },
+  async refresh() {
+    if (Date.now() - this.triedAt < 10 * 60_000 || !NB.canRead() || !Sync.token() || !navigator.onLine) return;
+    this.triedAt = Date.now();
+    try {
+      const [file] = await NB.listAll(`name = '${JOBS_FILE}' and trashed = false`, 'id,modifiedTime');
+      if (!file) return;
+      const data = await (await Sync.api(`${DRIVE_FILES}/${file.id}?alt=media`)).json();
+      const jobs = (data.jobs || []).filter(j => /^https:\/\//.test(j.link || ''));
+      if (JSON.stringify(jobs) === JSON.stringify(this.list())) return;
+      const before = new Set(this.list().map(j => j.link));
+      lsSet(LS_JOBS, JSON.stringify(jobs));
+      const added = jobs.filter(j => !before.has(j.link) && !this.seen().has(j.link)).length;
+      if (added && window.Notification && Notification.permission === 'granted')
+        new Notification('💼 משרות סטודנט חדשות', { body: `${added} משרות חדשות בכלים`, icon: 'icons/icon-192.png', tag: 'jobs' });
+      render();
+    } catch {}
+  },
+};
+function jobsDialog() {
+  const seen = Jobs.seen(), jobs = Jobs.list().slice().reverse();
+  openModal(`<h2>💼 משרות סטודנט</h2>
+    ${jobs.length ? `<ul>${jobs.map(j => `<li>${seen.has(j.link) ? '' : '🆕 '}<a href="${esc(j.link)}" target="_blank" rel="noopener"><b>${esc(j.title)}</b></a><br><small class="muted">${esc([j.company, j.location, j.posted].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>`
+      : '<p class="muted">עוד לא הגיעו משרות. החיפוש רץ במחשב בימים א׳–ה׳ בבוקר, ונדרש חיבור ל-Google עם גישה לדרייב.</p>'}<div class="actions"><button class="btn" value="cancel">סגור</button></div>`, () => {});
+  Jobs.markSeen();
+}
+
 function renderTools(root) {
   const prefs = toolsPrefs();
   const links = allToolLinks().filter(l => toolsMatch(l.title, l.desc, l.url));
@@ -150,6 +219,19 @@ function renderTools(root) {
           <span class="tl-main"><span class="tl-logo" style="--brand:#0369a1"><span class="tl-emoji">🖨️</span></span>
           <span class="tl-text"><b>הדפסה בקמפוס במייל</b><small>בוחרים גודל, צבע וצדדים, והאפליקציה מכינה את המייל לכתובת הנכונה של מדפסות הטכניון.</small></span></span>
         </button>
+        <button type="button" class="tl-card tl-app" data-skillsheet style="--brand:#d97706">
+          <span class="tl-main"><span class="tl-logo has-emoji" style="--brand:#d97706"><span class="tl-emoji">🤖</span></span>
+          <span class="tl-text"><b>נוסחאון עם Claude</b><small>בנייה או עדכון של נוסחאון דרך הסקיל.</small></span></span>
+        </button>
+        <button type="button" class="tl-card tl-app" data-muse style="--brand:#16a34a">
+          <span class="tl-main"><span class="tl-logo has-emoji" style="--brand:#16a34a"><span class="tl-emoji">💬</span></span>
+          <span class="tl-text"><b>שיחה עם מיוז</b><small>פותח את השיחה בווטסאפ.</small></span></span>
+        </button>
+        <button type="button" class="tl-card tl-app" data-jobs style="--brand:#7c3aed">
+          <span class="tl-main"><span class="tl-logo has-emoji" style="--brand:#7c3aed"><span class="tl-emoji">💼</span></span>
+          <span class="tl-text"><b>משרות סטודנט</b><small>מה שמצא הבוט היומי.</small></span></span>
+          ${Jobs.fresh().length ? `<span class="tl-badge">${Jobs.fresh().length} חדשות</span>` : ''}
+        </button>
         ${MY_APPS.map(myAppCard).join('')}
       </div>
 
@@ -168,6 +250,11 @@ function renderTools(root) {
   const search = $('#toolsSearch', root);
   search.oninput = () => { toolsQuery = search.value; const pos = search.selectionStart; render(); const s = $('#toolsSearch'); s.focus(); s.setSelectionRange(pos, pos); };
   $('#toolsAdd', root).onclick = () => editCustomLink();
+  $('[data-skillsheet]', root).onclick = () => sheetSkillDialog();
+  $('[data-muse]', root).onclick = () => museOpen();
+  $('[data-muse]', root).oncontextmenu = e => { e.preventDefault(); museOpen(true); };
+  $('[data-jobs]', root).onclick = () => { jobsDialog(); $('[data-jobs] .tl-badge')?.remove(); };
+  Jobs.refresh();
   $('[data-printmail]', root).onclick = () => printMailDialog();
   $$('[data-copypath]', root).forEach(b => b.onclick = () => {
     const { folder } = MY_APPS.find(a => a.id === b.dataset.copypath);

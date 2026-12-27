@@ -354,7 +354,8 @@ function renderSheetList(root) {
           <button class="btn" type="button" data-go="tools">← לכלים</button>
           <button class="btn" type="button" id="fsDigestBtn" title="שלב הכנה חד-פעמי לכל קורס: חוסך את רוב עלות הקלט בכל נוסחאון">📚 תקציר קורס${Object.keys(fsDigestRun).length ? ' (בהכנה…)' : ''}</button>
           <button class="btn" type="button" id="fsImport">📥 ייבוא JSON</button>
-          <button class="btn primary" type="button" id="fsNew">＋ נוסחאון חדש</button>
+          <button class="btn" type="button" id="fsNew">＋ נוסחאון באפליקציה</button>
+          <button class="btn primary" type="button" id="fsSkill">🤖 בנייה או עדכון עם Claude</button>
         </div>
       </div>
       <div class="fs-list-wrap"><div>
@@ -369,6 +370,7 @@ function renderSheetList(root) {
       </div><aside class="fs-box fs-activity" id="fsActivity">${fsActivityHtml()}</aside></div>
     </section>`;
   $('#fsNew', root).onclick = () => fsNewSheet();
+  $('#fsSkill', root).onclick = () => sheetSkillDialog();
   $('#fsImport', root).onclick = () => fsImportJson();
   $('#fsDigestBtn', root).onclick = () => fsDigestDialog();
   $$('[data-open]', root).forEach(b => b.onclick = () => { fsOpenId = b.dataset.open; render(); });
