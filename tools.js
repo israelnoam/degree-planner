@@ -65,27 +65,6 @@ function allToolLinks() {
   return base.concat(customLinks().map(l => ({ id: 'my:' + l.id, rid: l.id, group: 'mine', title: l.title, desc: l.desc || '', url: l.url, emoji: l.emoji || '🔗', color: '#64748b' })));
 }
 
-// My own web apps: the live site, and its source folder on the PC. A web page can't open a
-// local folder (browsers block file:// links), so the folder opens in VS Code or by its copied path.
-const MY_APPS = [
-  { id: 'learning-helper', title: 'Learning Helper · מכניקת מוצקים 2מ', url: 'https://solids2-visual-lessons.vercel.app/',
-    folder: 'C:\\Users\\israe\\Projects\\visual-learning-helper', vscode: 'vscode://file/C:/Users/israe/Projects/visual-learning-helper',
-    logo: 'icons/logos/learning-helper.svg', color: '#2456c9' },
-];
-
-function myAppCard(a) {
-  return `<div class="tl-card tl-app" style="--brand:${a.color}">
-          <a class="tl-main" href="${esc(a.url)}" target="_blank" rel="noopener">
-            <span class="tl-logo has-img" style="--brand:${a.color}"><img src="${esc(a.logo)}" alt=""></span>
-            <span class="tl-text"><b>${esc(a.title)}</b><small>נפתחת בלשונית חדשה. התיקייה במחשב: <span dir="ltr" translate="no">${esc(a.folder)}</span></small></span>
-          </a>
-          <div class="tl-app-acts">
-            <a class="btn small" href="${esc(a.vscode)}" title="פותח את תיקיית הפרויקט ב-VS Code (במחשב הזה)">💻 VS Code</a>
-            <button class="btn small" type="button" data-copypath="${esc(a.id)}" title="מעתיק את נתיב התיקייה, להדבקה בסייר הקבצים">📁 העתק נתיב</button>
-          </div>
-        </div>`;
-}
-
 function toolLogo(l) {
   // The site's own icon is the most recognisable; the emoji tile shows if it can't load.
   let host = '';
@@ -240,7 +219,6 @@ function renderTools(root) {
           <span class="tl-text"><b>משרות סטודנט</b><small>מה שמצא הבוט היומי.</small></span></span>
           ${Jobs.fresh().length ? `<span class="tl-badge">${Jobs.fresh().length} חדשות</span>` : ''}
         </button>
-        ${MY_APPS.map(myAppCard).join('')}
       </div>
 
       ${pinned.length ? section('pinned', pinned) : ''}
@@ -264,12 +242,6 @@ function renderTools(root) {
   $('[data-jobs]', root).onclick = () => { jobsDialog(); $('[data-jobs] .tl-badge')?.remove(); };
   Jobs.refresh();
   $('[data-printmail]', root).onclick = () => printMailDialog();
-  $$('[data-copypath]', root).forEach(b => b.onclick = () => {
-    const { folder } = MY_APPS.find(a => a.id === b.dataset.copypath);
-    navigator.clipboard.writeText(folder)
-      .then(() => toast('הנתיב הועתק. הדבק בשורת הכתובת של סייר הקבצים (Win+E)'))
-      .catch(() => prompt('נתיב התיקייה:', folder));
-  });
   if ($('#toolsHidden', root)) $('#toolsHidden', root).onclick = () => { toolsShowHidden = !toolsShowHidden; render(); };
   $$('[data-tpin]', root).forEach(b => b.onclick = () => toggleToolPref('toolsPinned', b.dataset.tpin));
   $$('[data-thide]', root).forEach(b => b.onclick = () => toggleToolPref('toolsHidden', b.dataset.thide));
