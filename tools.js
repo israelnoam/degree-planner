@@ -45,6 +45,14 @@ const SKILL_SHEETS = {
   '104228': '1p0J0icrh5q0BaKBkCgy1J9IxgZn4r0bd',
   '114075': '1YGap1nNGCGsfPaW_rKgn7AtOW14IxZu4',
 };
+// Each course's topic videos (made by the Claude skill "study-media"): the Drive folder
+// "סרטונים נושאיים" inside the course's folder. Found on their own too (VideoDrive, below).
+const SKILL_VIDEOS = {
+  '034035': '1vF6X_KpbMko2V6HIMPo4IggUnW3hfISb',
+  '034053': '1RYPGx5PXP6pI1fJ9WV4_e5iquPDT-4oe',
+  '104228': '1acmNMdDDterPEw9-jPX8PNfdIH3xpp_U',
+  '114075': '1SRF-SDjgelyvmeJFQUDLLP-vEzqCMKrp',
+};
 const TOOL_GROUPS = { pinned: '📌 מוצמדים', study: '📖 לימודים', learn: '🎓 שיעורים ועזרה בלימודים', calc: '🧮 מחשבונים וכלי עזר', admin: '🧾 מנהלה וציונים', campus: '🏫 קמפוס ושירותים', career: '💼 קריירה', mine: '⭐ הקישורים שלי' };
 
 let toolsQuery = '';
@@ -287,7 +295,10 @@ function renderTools(root) {
     b.onclick = () => sheetPdfOpen(SheetDrive.id(b.dataset.sheetpdf), 'נוסחאון · ' + (courseByCode(b.dataset.sheetpdf)?.name || ''));
     SheetPdf.prefetch(SheetDrive.id(b.dataset.sheetpdf)); // so it opens at once, offline too
   });
-  SheetDrive.refreshIfStale(courses().filter(c => c.status === 'active').map(c => c.code), () => { if (currentView === 'tools') render(); });
+  const activeCodes = courses().filter(c => c.status === 'active').map(c => c.code);
+  const redraw = () => { if (currentView === 'tools') render(); };
+  SheetDrive.refreshIfStale(activeCodes, redraw);
+  VideoDrive.refreshIfStale(activeCodes, redraw);
   $$('[data-opensheet]', root).forEach(b => b.onclick = () => { fsOpenId = b.dataset.opensheet; go('formula'); });
   $$('[data-newsheet]', root).forEach(b => b.onclick = () => { go('formula'); fsNewSheet(b.dataset.newsheet); });
 
@@ -363,6 +374,7 @@ function courseToolsRow(c) {
       ${SheetDrive.id(c.code) ? `<button type="button" class="btn small" data-sheetpdf="${esc(c.code)}" title="קובץ ה-PDF של הנוסחאון. נשמר במכשיר ונפתח כאן באפליקציה">📐 הנוסחאון</button>`
         : sheet ? `<button type="button" class="btn small" data-opensheet="${esc(sheet.id)}">📐 הנוסחאון</button>`
         : `<button type="button" class="btn small" data-newsheet="${esc(c.code)}">📐 נוסחאון חדש</button>`}
+      ${VideoDrive.id(c.code) ? a('🎞️ סרטונים', `https://drive.google.com/drive/folders/${VideoDrive.id(c.code)}`, 'title="הסרטונים הנושאיים של הקורס, בתיקייה בדרייב"') : ''}
     </div>
   </div>`;
 }
@@ -408,6 +420,19 @@ const SheetPdf = {
   },
 };
 
+// The folders called `name` that sit inside a course's Drive folder (the one with the course
+// number in its name): { code: [folderId] }.
+async function courseSubfolders(name, codes) {
+  const folders = await NB.listAll(`name = '${name}' and mimeType = '${NB_FOLDER}' and trashed = false`, 'id,parents');
+  const found = {};
+  for (const parent of new Set(folders.flatMap(f => f.parents || []))) {
+    const course = await (await Sync.api(`${DRIVE_FILES}/${parent}?fields=name`)).json();
+    const code = codes.find(c => new RegExp(`(?<!\\d)(${c}|${toCode8(c)})(?!\\d)`).test(course.name));
+    if (code) (found[code] ||= []).push(...folders.filter(f => f.parents?.includes(parent)).map(f => f.id));
+  }
+  return found;
+}
+
 // Which PDF is each course's sheet: looked up in Drive, in the folder "נוסחאון" inside the
 // course's folder (the one with the course number in its name), so a new sheet shows up
 // without changing the app. A file named "נוסחאון…" wins over "ריכוז נוסחאות…", which wins
@@ -424,14 +449,10 @@ const SheetDrive = {
     return files.sort((a, b) => rank(a) - rank(b) || b.modifiedTime.localeCompare(a.modifiedTime))[0]?.id;
   },
   async scan(codes) {
-    const folders = await NB.listAll(`name = 'נוסחאון' and mimeType = '${NB_FOLDER}' and trashed = false`, 'id,parents');
     const found = {};
-    for (const parent of new Set(folders.flatMap(f => f.parents || []))) {
-      const { name } = await (await Sync.api(`${DRIVE_FILES}/${parent}?fields=name`)).json();
-      const code = codes.find(c => new RegExp(`(?<!\\d)(${c}|${toCode8(c)})(?!\\d)`).test(name));
-      if (!code) continue;
-      const inside = folders.filter(f => f.parents?.includes(parent)).map(f => `'${f.id}' in parents`).join(' or ');
-      (found[code] ||= []).push(...await NB.listAll(`(${inside}) and mimeType = 'application/pdf' and trashed = false`, 'id,name,modifiedTime'));
+    for (const [code, ids] of Object.entries(await courseSubfolders('נוסחאון', codes))) {
+      const inside = ids.map(id => `'${id}' in parents`).join(' or ');
+      found[code] = await NB.listAll(`(${inside}) and mimeType = 'application/pdf' and trashed = false`, 'id,name,modifiedTime');
     }
     return Object.fromEntries(Object.entries(found).map(([code, files]) => [code, this.pick(files)]).filter(([, id]) => id));
   },
@@ -444,6 +465,27 @@ const SheetDrive = {
       const before = codes.map(c => this.id(c)).join();
       this.cache = found;
       lsSet(LS_SHEETS, JSON.stringify(found));
+      if (codes.map(c => this.id(c)).join() !== before) setTimeout(onChange, 0);
+    }).catch(() => {}).finally(() => { this.loading = null; });
+  },
+};
+
+// Where each course's videos folder is, so a course's first video shows its button on its own.
+const LS_VIDEOS = 'pp_videos_v1';
+const VideoDrive = {
+  cache: null, // { code: folderId }
+  loading: null,
+  triedAt: 0,
+  load() { if (!this.cache) { try { this.cache = JSON.parse(lsGet(LS_VIDEOS, '{}')) || {}; } catch { this.cache = {}; } } return this.cache; },
+  id(code) { return this.load()[code] || SKILL_VIDEOS[code]; },
+  refreshIfStale(codes, onChange) {
+    if (!codes.length || this.loading || Date.now() - this.triedAt < NB_STALE_MS) return;
+    if (!(SheetPdf.canRead() || NB.canRead()) || !Sync.token() || !navigator.onLine) return;
+    this.triedAt = Date.now();
+    this.loading = courseSubfolders('סרטונים נושאיים', codes).then(found => {
+      const before = codes.map(c => this.id(c)).join();
+      this.cache = Object.fromEntries(Object.entries(found).map(([code, ids]) => [code, ids[0]]));
+      lsSet(LS_VIDEOS, JSON.stringify(this.cache));
       if (codes.map(c => this.id(c)).join() !== before) setTimeout(onChange, 0);
     }).catch(() => {}).finally(() => { this.loading = null; });
   },

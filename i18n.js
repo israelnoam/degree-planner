@@ -74,7 +74,7 @@ const EN = {
   'קורס עם המספר הזה כבר קיים': 'A course with this number already exists',
   'טוען נתונים מ-CheeseFork': 'Loading CheeseFork data', 'הקורס לא מופיע ב-CheeseFork בסמסטרים האחרונים': 'The course isn’t in CheeseFork in recent semesters',
   'נפתח ב': 'Offered in', 'הוסף מועדים למשימות': 'Add exam dates to tasks', 'דרישות קדם (מהטכניון': 'Prerequisites (from the Technion', 'מקצועות צמודים': 'Co-requisites',
-  'סילבוס': 'Syllabus', 'קבוצות ושעות': 'Groups and times', 'למערכת': 'To timetable', 'המועדים כבר במשימות': 'The exam dates are already in your tasks',
+  'סילבוס': 'Syllabus', 'סרטונים': 'Videos', 'הסרטונים הנושאיים של הקורס, בתיקייה בדרייב': 'The course’s topic videos, in their Drive folder', 'קבוצות ושעות': 'Groups and times', 'למערכת': 'To timetable', 'המועדים כבר במשימות': 'The exam dates are already in your tasks',
   'כבר במערכת': 'Already in the timetable', 'מולאו': 'met', 'חסרות': 'missing', 'לא נפתח לאחרונה': 'not offered lately',
   'הקורס לא נפתח בסמסטרים האחרונים, אז אין לו שם ב-CheeseFork. לחץ כדי לראות אותו בקטלוג של הטכניון': 'This course hasn’t been offered in recent semesters, so CheeseFork has no name for it. Click to see it in the Technion catalog',
   'קטלוג הטכניון': 'Technion catalog', 'תיקייה בדרייב': 'Drive folder', 'שאל את היועץ': 'Ask the advisor', 'שאל את יועץ התואר על הקורס': 'Ask the degree advisor about this course',
