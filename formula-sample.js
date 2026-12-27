@@ -1,5 +1,5 @@
 // Sample formula sheet: Solids Mechanics 1 (034028), rebuilt from the student's own LaTeX
-// sheet (spring 2026) in the app's block format. Opens from "📐 מחולל נוסחאונים ← פתח דוגמה".
+// sheet (spring 2026) in the app's block format. Opens from "נוסחאונים ← פתח דוגמה".
 (() => {
   const DEFS = '<defs><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1d4ed8"/></marker><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#dc2626"/></marker><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>';
   const S = (vb, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${DEFS}${body}</svg>`;

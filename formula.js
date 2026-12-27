@@ -343,21 +343,34 @@ function renderFormula(root) {
   maybeAppTour(FS_TOUR, 'pp_tour_fs');
 }
 
+// Top: the semester's courses, whose sheets the Claude skill builds (PDF in Drive).
+// Below: the sheets edited in the app itself.
 function renderSheetList(root) {
   const list = fsSheets();
+  const active = courses().filter(c => c.status === 'active');
   root.innerHTML = `
     <section class="panel">
       <div class="toolbar">
-        <div><h2>📐 מחולל נוסחאונים</h2><p class="muted">נוסחאון לכל קורס, בסגנון שלך: בוחרים כמה עמודים, מה חשוב, ומאיזה חומר. אחר כך עורכים (גם עם AI) ומייצאים ל-PDF.</p></div>
+        <div><h2><img class="h-logo" src="icons/logos/claude.png" alt=""> נוסחאונים</h2><p class="muted">Claude בונה ומעדכן את הנוסחאון של כל קורס, וה-PDF נשמר בדרייב ונפתח כאן.</p></div>
         <div class="row wrap">
           <button class="btn" type="button" id="fsTour">🎓 מדריך</button>
           <button class="btn" type="button" data-go="tools">← לכלים</button>
-          <button class="btn" type="button" id="fsDigestBtn" title="שלב הכנה חד-פעמי לכל קורס: חוסך את רוב עלות הקלט בכל נוסחאון">📚 תקציר קורס${Object.keys(fsDigestRun).length ? ' (בהכנה…)' : ''}</button>
-          <button class="btn" type="button" id="fsImport">📥 ייבוא JSON</button>
-          <button class="btn" type="button" id="fsNew">＋ נוסחאון באפליקציה</button>
-          <button class="btn primary" type="button" id="fsSkill">🤖 בנייה או עדכון עם Claude</button>
+          <button class="btn primary" type="button" id="fsSkill">בנייה או עדכון עם Claude</button>
         </div>
       </div>
+      <h3 class="tl-group">📖 הקורסים שלי הסמסטר</h3>
+      ${active.length ? `<div class="tl-courses">${active.map(c => { const has = !!SheetDrive.id(c.code); return `<div class="tl-course">
+        <div class="tl-cname"><b>${esc(c.name)}</b> <small class="muted" dir="ltr">${esc(c.code)}</small></div>
+        <div class="link-row">
+          ${has ? `<button type="button" class="btn small" data-fspdf="${esc(c.code)}">📐 פתח PDF</button>` : ''}
+          <button type="button" class="btn small" data-fsskill="${esc(c.code)}"><img class="btn-logo" src="icons/logos/claude.png" alt=""> ${has ? 'עדכון' : 'בניית נוסחאון'}</button>
+        </div></div>`; }).join('')}</div>` : '<p class="muted">סמן קורסים כ"בלימוד" במפת הקורסים, והם יופיעו כאן.</p>'}
+      <div class="tl-grouphead"><h3 class="tl-group">✏️ לעריכה באפליקציה</h3>
+        <div class="row wrap">
+          <button class="btn small" type="button" id="fsDigestBtn" title="שלב הכנה חד-פעמי לכל קורס: חוסך את רוב עלות הקלט בכל נוסחאון">📚 תקציר קורס${Object.keys(fsDigestRun).length ? ' (בהכנה…)' : ''}</button>
+          <button class="btn small" type="button" id="fsImport">📥 ייבוא JSON</button>
+          <button class="btn small" type="button" id="fsNew" title="יצירה עם AI כאן עולה כסף דרך מפתח ה-API">＋ נוסחאון באפליקציה</button>
+        </div></div>
       <div class="fs-list-wrap"><div>
       ${list.length ? `<div class="fs-list">${list.map(s => `
         <button type="button" class="fs-item" data-open="${esc(s.id)}">
@@ -371,6 +384,13 @@ function renderSheetList(root) {
     </section>`;
   $('#fsNew', root).onclick = () => fsNewSheet();
   $('#fsSkill', root).onclick = () => sheetSkillDialog();
+  $$('[data-fsskill]', root).forEach(b => b.onclick = () => sheetSkillDialog(b.dataset.fsskill));
+  $$('[data-fspdf]', root).forEach(b => {
+    const code = b.dataset.fspdf;
+    b.onclick = () => sheetPdfOpen(SheetDrive.id(code), 'נוסחאון · ' + (courseByCode(code)?.name || ''));
+    SheetPdf.prefetch(SheetDrive.id(code));
+  });
+  SheetDrive.refreshIfStale(active.map(c => c.code), () => { if (currentView === 'formula' && !fsOpenId) render(); });
   $('#fsImport', root).onclick = () => fsImportJson();
   $('#fsDigestBtn', root).onclick = () => fsDigestDialog();
   $$('[data-open]', root).forEach(b => b.onclick = () => { fsOpenId = b.dataset.open; render(); });

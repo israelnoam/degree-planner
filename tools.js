@@ -103,11 +103,14 @@ function toolsMatch(...parts) {
 // 🤖 Formula sheets are built and updated by the Claude skill "formulas-sheet-creator". A web page
 // can't run a skill itself, so this opens a new Claude chat with the request already written.
 function sheetSkillDialog(code = '') {
-  const list = courses().filter(c => c.status === 'active' || c.code === code);
-  if (!list.length) return toast('סמן קודם קורס כ"בלימוד"');
-  openModal(`<h2>📐 נוסחאון עם Claude</h2>
+  const list = courses(), active = list.filter(c => c.status === 'active');
+  code ||= active[0]?.code || '';
+  const opt = c => `<option value="${esc(c.code)}" ${c.code === code ? 'selected' : ''}>${esc(c.name)} (${esc(c.code)})</option>`;
+  openModal(`<h2><img class="h-logo" src="icons/logos/claude.png" alt=""> נוסחאון עם Claude</h2>
     <p class="muted">נפתחת שיחה חדשה ב-Claude עם הבקשה כתובה, שמפעילה את הסקיל של הנוסחאון. נשאר רק לשלוח.</p>
-    <label class="field"><span class="field-label">קורס</span><select name="course">${list.map(c => `<option value="${esc(c.code)}" ${c.code === code ? 'selected' : ''}>${esc(c.name)} (${esc(c.code)})</option>`).join('')}</select></label>
+    <label class="field"><span class="field-label">קורס</span><select name="course">
+      ${active.length ? `<optgroup label="בלימוד">${active.map(opt).join('')}</optgroup>` : ''}
+      <optgroup label="כל הקורסים">${list.filter(c => c.status !== 'active').map(opt).join('')}</optgroup></select></label>
     <label class="field"><span class="field-label">מה לעשות?</span><select name="mode"><option value="update">לעדכן את הנוסחאון הקיים</option><option value="new">לבנות נוסחאון חדש</option></select></label>
     <label class="field"><span class="field-label">דגשים (לא חובה)</span><textarea name="notes" rows="3"></textarea></label>
     <div class="actions"><button class="btn" value="cancel" formnovalidate>ביטול</button><button class="btn primary" value="go">פתח ב-Claude</button></div>`, (action, fd) => {
@@ -117,6 +120,10 @@ function sheetSkillDialog(code = '') {
       + `קח את חומרי הקורס והנוסחאון הקיים מהדרייב, ושמור את ה-PDF בתיקיית "נוסחאון" של הקורס, על הקובץ הקיים.${notes ? ` דגשים: ${notes}` : ''}`;
     navigator.clipboard?.writeText(text).catch(() => {});
     window.open('https://claude.ai/new?q=' + encodeURIComponent(text), '_blank', 'noopener');
+  }, form => { // a course that already has a sheet is updated; one without gets a new one
+    const course = $('[name=course]', form), mode = $('[name=mode]', form);
+    const pick = () => { mode.value = SheetDrive.id(course.value) ? 'update' : 'new'; };
+    course.onchange = pick; pick();
   });
 }
 
@@ -131,7 +138,23 @@ function museOpen(change = false) {
     render();
     return toast('הקישור נשמר. לחיצה נוספת תפתח את השיחה');
   }
-  window.open(link, '_blank', 'noopener');
+  // WhatsApp doesn't allow showing a chat inside another page, so this opens the WhatsApp app
+  // itself, straight on the chat, without the wa.me page in between.
+  const phone = /^https:\/\/(?:wa\.me\/|(?:api|web)\.whatsapp\.com\/send\/?\?(?:.*&)?phone=)\+?(\d{8,15})(?!\d)/.exec(link)?.[1];
+  if (!phone) return window.open(link, '_blank', 'noopener');
+  let left = false;
+  const gone = () => { left = true; };
+  addEventListener('blur', gone, { once: true });
+  document.addEventListener('visibilitychange', gone, { once: true });
+  location.href = `whatsapp://send?phone=${phone}`;
+  setTimeout(() => {
+    removeEventListener('blur', gone);
+    document.removeEventListener('visibilitychange', gone);
+    if (left || $('dialog[open]')) return;
+    openModal(`<h2><img class="h-logo" src="icons/logos/muse.svg" alt=""> שיחה עם מיוז</h2>
+      <p>WhatsApp לא נפתח? ייתכן שהוא לא מותקן במכשיר הזה.</p>
+      <div class="actions"><button class="btn" value="cancel">סגור</button><a class="btn primary" href="https://web.whatsapp.com/send?phone=${phone}" target="_blank" rel="noopener">פתח ב-WhatsApp Web</a></div>`, () => {});
+  }, 3000);
 }
 
 // 💼 Jobs found by the daily search agent on the PC. It writes JOBS_FILE to Drive; the app only reads it.
@@ -161,11 +184,29 @@ const Jobs = {
     } catch {}
   },
 };
+// One block per job. desc, reqs and logo (a small data: image) are written by the agent's export
+// script; without a logo the company's first letter is shown.
+function jobCard(j, isNew) {
+  const logo = /^data:image\/(png|webp|jpeg);base64,/.test(j.logo || '') ? j.logo : '';
+  const reqs = Array.isArray(j.reqs) ? j.reqs : [];
+  const posted = /^\d{4}-\d\d-\d\d$/.test(j.posted || '') ? j.posted.split('-').reverse().join('.') : j.posted;
+  return `<article class="job">
+    <div class="job-head">
+      <span class="tl-logo tl-full ${logo ? 'has-img' : ''}" style="--brand:#7c3aed"><span class="tl-emoji">${esc([...(j.company || '?')][0])}</span>${logo ? `<img src="${esc(logo)}" alt="">` : ''}</span>
+      <div class="job-name"><b><bdi>${esc(j.title)}</bdi></b><small class="muted"><bdi>${esc(j.company)}</bdi></small></div>
+      ${isNew ? '<span class="tl-badge">חדש</span>' : ''}
+    </div>
+    <small class="muted">${[j.location && `📍 <bdi>${esc(j.location)}</bdi>`, posted && `🗓️ ${esc(posted)}`].filter(Boolean).join(' · ')}</small>
+    ${j.desc ? `<p>${esc(j.desc)}</p>` : ''}
+    ${reqs.length ? `<div><small class="muted">תנאים</small><ul>${reqs.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
+    <a class="btn small primary" href="${esc(j.link)}" target="_blank" rel="noopener">למשרה ↗</a>
+  </article>`;
+}
 function jobsDialog() {
   const seen = Jobs.seen(), jobs = Jobs.list().slice().reverse();
-  openModal(`<h2>💼 משרות סטודנט</h2>
-    ${jobs.length ? `<ul>${jobs.map(j => `<li>${seen.has(j.link) ? '' : '🆕 '}<a href="${esc(j.link)}" target="_blank" rel="noopener"><b>${esc(j.title)}</b></a><br><small class="muted">${esc([j.company, j.location, j.posted].filter(Boolean).join(' · '))}</small></li>`).join('')}</ul>`
-      : '<p class="muted">עוד לא הגיעו משרות. החיפוש רץ במחשב בימים א׳–ה׳ בבוקר, ונדרש חיבור ל-Google עם גישה לדרייב.</p>'}<div class="actions"><button class="btn" value="cancel">סגור</button></div>`, () => {});
+  openWide(`<h2>💼 משרות סטודנט</h2>
+    ${jobs.length ? `<div class="jobs">${jobs.map(j => jobCard(j, !seen.has(j.link))).join('')}</div>`
+      : '<p class="muted">עוד לא הגיעו משרות. החיפוש רץ במחשב בימים א׳–ה׳ בבוקר, ונדרש חיבור ל-Google עם גישה לדרייב.</p>'}${closeBtn}`);
   Jobs.markSeen();
 }
 
@@ -193,26 +234,21 @@ function renderTools(root) {
 
       <h3 class="tl-group">🧪 האפליקציות שלי</h3>
       <div class="tl-grid">
-        <button type="button" class="tl-card tl-app" data-go="formula" style="--brand:#1d4ed8">
-          <span class="tl-main"><span class="tl-logo has-emoji" style="--brand:#1d4ed8"><span class="tl-emoji">📐</span></span>
-          <span class="tl-text"><b>מחולל נוסחאונים</b><small>נוסחאון מותאם לקורס, ב-LaTeX ובסגנון שלך. עריכה עם AI וייצוא ל-PDF.</small></span></span>
-          <span class="tl-badge">${Store.list('sheet').length || 'חדש'}</span>
+        <button type="button" class="tl-card tl-app" data-go="formula" style="--brand:#d97757">
+          <span class="tl-main"><span class="tl-logo tl-full" style="--brand:#d97757"><span class="tl-emoji">📐</span><img src="icons/logos/claude.png" alt=""></span>
+          <span class="tl-text"><b>נוסחאונים</b><small>בנייה ועדכון עם Claude, פתיחת ה-PDF של כל קורס ועריכה באפליקציה.</small></span></span>
         </button>
+        <a class="tl-card tl-app" href="${esc(FORMULA_HUB_URL)}" target="_blank" rel="noopener" title="האתר שקלוד בנה. נפתח כשמחוברים לחשבון Claude שלך" style="--brand:#1d4ed8">
+          <span class="tl-main"><span class="tl-logo" style="--brand:#1d4ed8"><span class="tl-emoji">🌐</span></span>
+          <span class="tl-text"><b>ריכוזי נוסחאות</b><small>אתר אחד עם ריכוז הנוסחאות של כל הקורסים.</small></span></span>
+        </a>
         <button type="button" class="tl-card tl-app" data-go="cv" style="--brand:#0f766e">
           <span class="tl-main"><span class="tl-logo" style="--brand:#0f766e"><span class="tl-emoji">📄</span></span>
           <span class="tl-text"><b>מחולל קורות חיים</b><small>פרופיל אחד וגרסה מותאמת לכל משרה, עם AI. ייבוא קו״ח קיים והשכלה מהתואר.</small></span></span>
         </button>
-        <button type="button" class="tl-card tl-app" data-printmail style="--brand:#0369a1">
-          <span class="tl-main"><span class="tl-logo" style="--brand:#0369a1"><span class="tl-emoji">🖨️</span></span>
-          <span class="tl-text"><b>הדפסה בקמפוס במייל</b><small>בוחרים גודל, צבע וצדדים, והאפליקציה מכינה את המייל לכתובת הנכונה של מדפסות הטכניון.</small></span></span>
-        </button>
-        <button type="button" class="tl-card tl-app" data-skillsheet style="--brand:#d97706">
-          <span class="tl-main"><span class="tl-logo has-emoji" style="--brand:#d97706"><span class="tl-emoji">🤖</span></span>
-          <span class="tl-text"><b>נוסחאון עם Claude</b><small>בנייה או עדכון של נוסחאון דרך הסקיל.</small></span></span>
-        </button>
-        <button type="button" class="tl-card tl-app" data-muse style="--brand:#16a34a">
-          <span class="tl-main"><span class="tl-logo has-emoji" style="--brand:#16a34a"><span class="tl-emoji">💬</span></span>
-          <span class="tl-text"><b>שיחה עם מיוז</b><small>פותח את השיחה בווטסאפ.</small></span></span>
+        <button type="button" class="tl-card tl-app" data-muse title="קליק ימני: שינוי המספר" style="--brand:#0064e0">
+          <span class="tl-main"><span class="tl-logo" style="--brand:#0064e0"><span class="tl-emoji">💬</span><img src="icons/logos/muse.svg" alt=""></span>
+          <span class="tl-text"><b>שיחה עם מיוז</b><small>פותח את השיחה באפליקציית WhatsApp.</small></span></span>
         </button>
         <button type="button" class="tl-card tl-app" data-jobs style="--brand:#7c3aed">
           <span class="tl-main"><span class="tl-logo has-emoji" style="--brand:#7c3aed"><span class="tl-emoji">💼</span></span>
@@ -223,8 +259,7 @@ function renderTools(root) {
 
       ${pinned.length ? section('pinned', pinned) : ''}
 
-      <div class="tl-grouphead"><h3 class="tl-group">📖 הקורסים שלי הסמסטר</h3>
-        <a class="btn small tl-hub" href="${esc(FORMULA_HUB_URL)}" target="_blank" rel="noopener" title="האתר שקלוד בנה: ריכוז הנוסחאות של כל הקורסים. נפתח כשמחוברים לחשבון Claude שלך">🌐 ריכוזי נוסחאות · כל הקורסים ↗</a></div>
+      <h3 class="tl-group">📖 הקורסים שלי הסמסטר</h3>
       ${active.length ? `<div class="tl-courses">${active.map(courseToolsRow).join('')}</div>`
         : `<p class="muted">${toolsQuery ? 'אין קורס בלימוד שמתאים לחיפוש.' : 'סמן קורסים כ"בלימוד" במפת הקורסים, והקישורים שלהם (Moodle, Panopto, CheeseFork, פנגייה) יופיעו כאן.'}</p>`}
 
@@ -236,12 +271,10 @@ function renderTools(root) {
   const search = $('#toolsSearch', root);
   search.oninput = () => { toolsQuery = search.value; const pos = search.selectionStart; render(); const s = $('#toolsSearch'); s.focus(); s.setSelectionRange(pos, pos); };
   $('#toolsAdd', root).onclick = () => editCustomLink();
-  $('[data-skillsheet]', root).onclick = () => sheetSkillDialog();
   $('[data-muse]', root).onclick = () => museOpen();
   $('[data-muse]', root).oncontextmenu = e => { e.preventDefault(); museOpen(true); };
   $('[data-jobs]', root).onclick = () => { jobsDialog(); $('[data-jobs] .tl-badge')?.remove(); };
   Jobs.refresh();
-  $('[data-printmail]', root).onclick = () => printMailDialog();
   if ($('#toolsHidden', root)) $('#toolsHidden', root).onclick = () => { toolsShowHidden = !toolsShowHidden; render(); };
   $$('[data-tpin]', root).forEach(b => b.onclick = () => toggleToolPref('toolsPinned', b.dataset.tpin));
   $$('[data-thide]', root).forEach(b => b.onclick = () => toggleToolPref('toolsHidden', b.dataset.thide));
@@ -272,7 +305,7 @@ function renderTools(root) {
   SheetDrive.refreshIfStale(activeCodes, redraw);
   VideoDrive.refreshIfStale(activeCodes, redraw);
   $$('[data-opensheet]', root).forEach(b => b.onclick = () => { fsOpenId = b.dataset.opensheet; go('formula'); });
-  $$('[data-newsheet]', root).forEach(b => b.onclick = () => { go('formula'); fsNewSheet(b.dataset.newsheet); });
+  $$('[data-newsheet]', root).forEach(b => b.onclick = () => sheetSkillDialog(b.dataset.newsheet));
 
   // Fill in the Pangea links once the site's index arrives.
   // (Redraw only if the index really arrived, and not from inside the promise: no redraw loop.)
@@ -796,8 +829,9 @@ function canvasToPdf(canvas) {
 const fsShowList = () => { if (fsOpenId) { fsOpenId = null; render(); } };
 const fsShowEditor = () => { if (!fsSheet() && fsSheets()[0]) { fsOpenId = fsSheets()[0].id; render(); } };
 const FS_TOUR = [
-  { view: 'formula', run: fsShowList, title: '📐 מחולל הנוסחאונים', text: 'נוסחאון לכל קורס, בסגנון שלך: עונים על כמה שאלות, מצרפים חומרים, ומקבלים נוסחאון שמתאים בדיוק למספר העמודים שמותר במבחן. דקה אחת של הסבר.' },
-  { view: 'formula', run: fsShowList, sel: '#fsNew', title: '＋ נוסחאון חדש', text: 'שואל כמה עמודים מותר, מה אופי הקורס (איורים? פיתוחים? סד״פ?), על מה לשים דגש ומה לדלג. מצרפים חומרים לפי סדר העדיפות: מבחנים קודמים, חומרי הקורס, סיכומים, שקפים, תרגולים ושיעורי בית, וגם נוסחאון קיים להשראה. אפשר לצרף גם את סיכומי פנגייה של הקורס.' },
+  { view: 'formula', run: fsShowList, title: '📐 נוסחאונים', text: 'כל הנוסחאונים במקום אחד: בנייה ועדכון עם Claude, ונוסחאונים שעורכים כאן באפליקציה. דקה אחת של הסבר.' },
+  { view: 'formula', run: fsShowList, sel: '#fsSkill', title: '✳️ עם Claude', text: 'בוחרים קורס, ונפתחת שיחה ב-Claude עם הבקשה כתובה. ה-PDF נשמר בדרייב ונפתח מכאן.' },
+  { view: 'formula', run: fsShowList, sel: '#fsNew', title: '＋ נוסחאון באפליקציה', text: 'שואל כמה עמודים מותר, מה אופי הקורס (איורים? פיתוחים? סד״פ?), על מה לשים דגש ומה לדלג. מצרפים חומרים לפי סדר העדיפות: מבחנים קודמים, חומרי הקורס, סיכומים, שקפים, תרגולים ושיעורי בית, וגם נוסחאון קיים להשראה. אפשר לצרף גם את סיכומי פנגייה של הקורס.' },
   { view: 'formula', run: fsShowList, sel: '#fsNew', title: '✨ שתי דרכים ליצור', text: '"צור עם AI" בונה את הנוסחאון כאן (צריך מפתח API, כמו בקו״ח). "טיוטה + בריף ל-Claude" מעתיק בריף מוכן: שולחים אותו ל-Claude עם החומרים, ואז "ייבוא JSON".' },
   { view: 'formula', run: fsShowEditor, sel: '#fsSheet', title: '📄 העמודים', text: 'כך הנוסחאון ייראה מודפס. לחיצה על כל חלק (נוסחה, טבלה, איור, תיבת דגש) פותחת עריכה עם תצוגה מקדימה, ושם אפשר גם לבקש מ-AI לשנות רק אותו.' },
   { view: 'formula', run: fsShowEditor, sel: '#fsPages', parent: true, title: '📏 גודל ועמודים', text: 'כמה עמודים מותר ובכמה עמודות. "התאמה אוטומטית" בוחרת את הגופן הגדול ביותר שעדיין נכנס; אם חורגים, העמוד העודף מסומן באדום.' },
@@ -827,93 +861,4 @@ function maybeAppTour(steps, key) {
   setTimeout(() => { if (!lsGet(key) && !tour) startTour(0, steps, key); }, 600);
 }
 
-// ---------- 🖨️ Technion campus printing by email ----------
-// Each print type has its own address at campus.technion.ac.il (the table on the ASAT
-// "מכונות צילום ומדפסות" page). The mail's subject is your ID number; you then release the job
-// at any campus printer. A web page can't attach a file to a mail, so the app prepares the
-// recipient and subject and you attach the file (on a phone you can also share it from here).
-const PRINT_ASAT_URL = 'https://www.asat.org.il/academic/contents/print/%D7%9E%D7%9B%D7%95%D7%A0%D7%95%D7%AA_%D7%A6%D7%99%D7%9C%D7%95%D7%9D_%D7%95%D7%9E%D7%93%D7%A4%D7%A1%D7%95%D7%AA';
-const LS_PRINT = 'pp_print_v1'; // device-only: last choices (and the ID number only if you ask to keep it)
-// Only these combinations exist: A4 black-white (1/2/4 slides per page, single or double),
-// A4 colour (single only), A3 black-white (single or double), A3 colour (single only).
-function printAddress({ size, color, sides, up }) {
-  const side = sides === 'double' ? 'd' : 's';
-  const user = color
-    ? (size === 'A3' ? 'print.A3color' : 'print.color')
-    : size === 'A3' ? `print.A3bw${side}` : up > 1 ? `print.${up}pbw${side}` : `print.bw${side}`;
-  return `${user}@campus.technion.ac.il`;
-}
-
-function printMailDialog() {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(LS_PRINT) || '{}'); } catch {}
-  const o = { size: saved.size || 'A4', color: !!saved.color, sides: saved.sides || 'double', up: saved.up || 1, id: saved.id || '', keepId: !!saved.id };
-  let file = null;
-  const norm = () => { // make the choice a combination that exists
-    if (o.size === 'A3') o.up = 1;
-    if (o.color) { o.sides = 'single'; o.up = 1; }
-  };
-  const save = () => { try { localStorage.setItem(LS_PRINT, JSON.stringify({ size: o.size, color: o.color, sides: o.sides, up: o.up, id: o.keepId ? o.id : '' })); } catch {} };
-  const seg = (name, opts, cur) => `<div class="seg">${opts.map(([v, l, dis]) => `<button type="button" data-pm="${name}" data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}" ${dis ? 'disabled' : ''}>${l}</button>`).join('')}</div>`;
-  const draw = form => {
-    norm(); save();
-    const noMulti = o.size === 'A3' || o.color;
-    $('#pmBody', form).innerHTML = `
-      <div class="field"><span class="field-label">גודל נייר</span>${seg('size', [['A4', 'A4'], ['A3', 'A3']], o.size)}</div>
-      <div class="field"><span class="field-label">צבע</span>${seg('color', [['0', '⚫ שחור-לבן'], ['1', '🎨 צבעוני']], o.color ? 1 : 0)}</div>
-      <div class="field"><span class="field-label">צדדים</span>${seg('sides', [['single', 'חד-צדדי'], ['double', 'דו-צדדי', o.color]], o.sides)}
-        ${o.color ? '<small class="muted">הדפסה צבעונית קיימת רק חד-צדדית.</small>' : ''}</div>
-      <div class="field"><span class="field-label">שקופיות בדף</span>${seg('up', [[1, '1'], [2, '2', noMulti], [4, '4', noMulti]], o.up)}
-        ${noMulti ? '<small class="muted">2 ו-4 שקופיות בדף: רק ב-A4 שחור-לבן.</small>' : ''}</div>
-      <label class="field"><span class="field-label">תעודת זהות (נכנסת לנושא המייל, ובעמדה מזינים אותה כדי לשחרר)</span>
-        <input id="pmId" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="9" placeholder="123456789" value="${esc(o.id)}"></label>
-      <label class="check"><input type="checkbox" id="pmKeep" ${o.keepId ? 'checked' : ''}> זכור במכשיר הזה (לא מסתנכרן ל-Google)</label>
-      <div class="field"><span class="field-label">הקובץ להדפסה (אופציונלי, לשיתוף מהטלפון)</span>
-        <input type="file" id="pmFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png">${file ? `<small class="muted">נבחר: <span dir="ltr">${esc(file.name)}</span></small>` : ''}</div>
-      <div class="card" style="margin:10px 0">
-        <div class="muted small">הכתובת לפי הבחירה שלך</div>
-        <b dir="ltr" translate="no" style="user-select:all">${esc(printAddress(o))}</b>
-        <div class="muted small" style="margin-top:6px">נושא המייל: <b dir="ltr" translate="no" id="pmSubj">${esc(o.id.trim() || '— הזן תעודת זהות —')}</b></div>
-      </div>
-      <div class="row wrap">
-        <button type="button" class="btn primary" id="pmMailto">📧 פתח מייל</button>
-        <button type="button" class="btn" id="pmGmail">Gmail</button>
-        <button type="button" class="btn" id="pmOutlook">Outlook (טכניון)</button>
-        ${navigator.share && file ? '<button type="button" class="btn" id="pmShare">📤 שתף את הקובץ…</button>' : ''}
-        <button type="button" class="btn" id="pmCopy">📋 העתק כתובת</button>
-      </div>
-      <p class="muted small">אי אפשר לצרף קובץ למייל מתוך אפליקציית רשת, אז המייל נפתח עם הכתובת והנושא, ואתה מצרף את הקובץ בעצמך ושולח.
-        אחרי השליחה: בעמדת הדפסה בקמפוס בוחרים "שחרור להדפסה", מזינים את תעודת הזהות ובוחרים את הקובץ. תשלום בעמדה, באשראי או בכרטיס הסטודנט.
-        <a href="${PRINT_ASAT_URL}" target="_blank" rel="noopener">ההנחיות באתר אס״ט ↗</a></p>`;
-    $$('[data-pm]', form).forEach(b => b.onclick = () => {
-      const k = b.dataset.pm, v = b.dataset.v;
-      if (k === 'size') o.size = v; else if (k === 'color') o.color = v === '1'; else if (k === 'sides') o.sides = v; else if (k === 'up') o.up = +v;
-      draw(form);
-    });
-    const idEl = $('#pmId', form);
-    idEl.oninput = () => { o.id = idEl.value.replace(/\D/g, ''); save(); $('#pmSubj', form).textContent = o.id || '— הזן תעודת זהות —'; };
-    $('#pmKeep', form).onchange = e => { o.keepId = e.target.checked; save(); };
-    $('#pmFile', form).onchange = e => { file = e.target.files[0] || null; draw(form); };
-    // Computed when clicked, so they always match the latest choices.
-    const mail = () => {
-      if (!/^\d{5,9}$/.test(o.id)) { toast('הזן תעודת זהות (ספרות בלבד) לנושא המייל'); idEl.focus(); return null; }
-      const text = `הדפסה: ${o.size}, ${o.color ? 'צבעוני' : 'שחור-לבן'}, ${o.sides === 'double' ? 'דו-צדדי' : 'חד-צדדי'}${o.up > 1 ? `, ${o.up} שקופיות בדף` : ''}.`;
-      return { to: printAddress(o), su: o.id, body: text };
-    };
-    const q = (m, sk) => `to=${encodeURIComponent(m.to)}&${sk}=${encodeURIComponent(m.su)}&body=${encodeURIComponent(m.body)}`;
-    $('#pmMailto', form).onclick = () => { const m = mail(); if (m) location.href = `mailto:${m.to}?subject=${encodeURIComponent(m.su)}&body=${encodeURIComponent(m.body)}`; };
-    $('#pmGmail', form).onclick = () => { const m = mail(); if (m) window.open(`https://mail.google.com/mail/?view=cm&fs=1&${q(m, 'su')}`, '_blank', 'noopener'); };
-    $('#pmOutlook', form).onclick = () => { const m = mail(); if (m) window.open(`https://outlook.office.com/mail/deeplink/compose?${q(m, 'subject')}`, '_blank', 'noopener'); };
-    $('#pmShare', form)?.addEventListener('click', async () => {
-      const m = mail(); if (!m) return;
-      try {
-        if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: m.su, text: `שלח אל ${m.to} עם הנושא ${m.su}` });
-        else toast('המכשיר לא מאפשר לשתף את הקובץ הזה. צרף אותו ידנית.');
-      } catch (e) { if (e?.name !== 'AbortError') toast('השיתוף נכשל. צרף את הקובץ ידנית.'); }
-    });
-    $('#pmCopy', form).onclick = () => { const a = printAddress(o); navigator.clipboard.writeText(a).then(() => toast('הכתובת הועתקה'), () => prompt('הכתובת:', a)); };
-  };
-  openModal(`<h2>🖨️ הדפסה בקמפוס במייל</h2>
-    <div id="pmBody"></div>
-    <div class="actions"><span class="spacer"></span><button class="btn" value="cancel" formnovalidate>סגור</button></div>`, () => {}, draw);
-}
+try { localStorage.removeItem('pp_print_v1'); } catch {} // left by the removed campus-printing tool (could hold an ID number)

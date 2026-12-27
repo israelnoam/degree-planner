@@ -1503,7 +1503,7 @@ async function importBackup(e) {
 const bootErrors = [];
 const LS_BOOTING = 'pp_booting';
 const LS_FREEZE_SHOWN = 'pp_freeze_shown';
-const VIEW_NAMES = { map: 'מפת קורסים', planner: 'תכנון תואר', tasks: 'משימות', timetable: 'מערכת שעות', tools: 'כלים', cv: 'קורות חיים', formula: 'מחולל נוסחאונים', performance: 'מרכז ביצועים', settings: 'הגדרות' };
+const VIEW_NAMES = { map: 'מפת קורסים', planner: 'תכנון תואר', tasks: 'משימות', timetable: 'מערכת שעות', tools: 'כלים', cv: 'קורות חיים', formula: 'נוסחאונים', performance: 'מרכז ביצועים', settings: 'הגדרות' };
 let bootNotice = '';
 function bootStep(name, fn) {
   try { fn(); } catch (err) { console.error(`[boot] ${name}`, err); bootErrors.push(`${name}: ${err?.message || err}`); }

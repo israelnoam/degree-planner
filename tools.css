@@ -22,6 +22,8 @@
 .tl-logo .tl-emoji { font-size: 1.35rem; }
 .tl-logo img { position: absolute; inset: 7px; width: 28px; height: 28px; border-radius: 6px; background: #fff; padding: 2px; }
 .tl-logo.has-img .tl-emoji { display: none; }
+.tl-logo.tl-full img { inset: 0; width: 100%; height: 100%; border-radius: 10px; padding: 0; object-fit: contain; }
+.h-logo { width: 1.2em; height: 1.2em; border-radius: 6px; vertical-align: -.25em; }
 .tl-acts { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 6px; opacity: 0; transition: opacity .15s; }
 .tl-card:hover .tl-acts, .tl-card:focus-within .tl-acts { opacity: 1; }
 .tl-acts button { background: none; border: 0; cursor: pointer; font-size: .85rem; padding: 2px 4px; border-radius: 6px; filter: grayscale(1); opacity: .7; }
@@ -66,7 +68,7 @@ button.tl-card { cursor: pointer; font: inherit; padding: 0; width: 100%; }
 .tl-course .link-row > .btn.primary { background: var(--accent); }
 .tl-course .tl-menu { display: inline-block; margin: 0; }
 .tl-course .tl-menu > summary { display: inline-flex; align-items: center; gap: 4px; }
-.tl-hub { text-decoration: none; }
+a.tl-card { text-decoration: none; }
 .tl-grouphead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .tl-grouphead .tl-group { margin: 0; flex: 1; }
 /* 📚 study materials: a small menu under its button */
@@ -316,3 +318,13 @@ dialog.sheet-view[open] { display: flex; flex-direction: column; }
 .sv-pages { display: flex; flex-direction: column; align-items: center; gap: 10px; width: max-content; min-width: 100%; }
 .sv-pages canvas { display: block; background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
 .sv-scroll { scrollbar-gutter: stable; }
+
+/* 💼 student jobs: one block per job */
+.jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin: 12px 0; }
+.job { display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.job-head { display: flex; align-items: center; gap: 10px; }
+.job-head .tl-badge { margin: 0; align-self: flex-start; background: #7c3aed; }
+.job-name { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.job p { margin: 0; font-size: .9rem; line-height: 1.45; }
+.job ul { margin: 4px 0 0; padding-inline-start: 18px; font-size: .85rem; line-height: 1.45; }
+.job > .btn { margin-top: auto; align-self: flex-start; text-decoration: none; }
