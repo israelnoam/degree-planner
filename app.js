@@ -592,14 +592,48 @@ function taskItem(t) {
         <div class="t-title">${type.icon} ${esc(t.title)}</div>
         <div class="t-meta">${t.course ? `<span>${esc(courseLabel(t.course))}</span>` : ''}${d ? `<span>${d.dateStr}</span>` : ''}</div>
       </div>
-      ${d.rel ? `<span class="t-rel">${d.rel}</span>` : ''}
+      ${isVideoTask(t) && !videoScore(t) ? '<button type="button" class="btn small t-watched" title="ציון קצר לסרטון. יוסי קורא אותו דרך Google Tasks">🎬 צפיתי</button>' : ''}
+      ${isVideoTask(t) && videoScore(t) ? `<span class="t-rel">⭐ ${videoScore(t)}/5</span>` : d.rel ? `<span class="t-rel">${d.rel}</span>` : ''}
     </li>`;
+}
+
+// Watch tasks are added by the Claude skill "study-media", one per finished video. The rating goes on
+// its own line in the task's notes, syncs to Google Tasks, and Claude's video manager (Yossi) reads it there.
+const RATING_RE = /^יוסי: ציון ([1-5])\/5.*$/m;
+const isVideoTask = t => (t.title || '').startsWith('צפייה בסרטון');
+const videoScore = t => +(RATING_RE.exec(t.notes || '')?.[1] || 0);
+
+function rateVideo(id) {
+  const t = Store.get('task', id);
+  openModal(`
+    <h2>🎬 צפיתי בסרטון</h2>
+    <p class="muted">${esc(t.title.replace(/^צפייה בסרטון:?\s*/, ''))}</p>
+    <fieldset class="rate-row"><legend>כמה הוא עזר לך?</legend>
+      ${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="score" value="${n}" required> ${n}</label>`).join('')}
+    </fieldset>
+    <label class="full">הערות (לא חובה)<textarea name="note" rows="2" placeholder="למשל: 3:20 לא מסונכרן"></textarea></label>
+    <div class="actions">
+      <span class="spacer"></span>
+      <button class="btn" value="cancel" formnovalidate>ביטול</button>
+      <button class="btn primary" value="save">שמור</button>
+    </div>`,
+  (action, fd) => {
+    const note = String(fd.get('note') || '').replace(/\s+/g, ' ').trim();
+    const line = `יוסי: ציון ${fd.get('score')}/5${note ? ` | ${note}` : ''}`;
+    // Read again: a sync may have changed the notes while the form was open.
+    const rest = (Store.get('task', id).notes || '').split('\n').filter(l => !RATING_RE.test(l)).join('\n').trimEnd();
+    Store.put('task', id, { done: true, notes: rest ? `${rest}\n${line}` : line });
+    toast(GTasks.ready() ? 'נשמר · יוסי יקרא את הציון מ-Google Tasks' : 'נשמר');
+    if (GTasks.ready() && Sync.token()) Sync.schedule(1500);
+  });
 }
 
 function bindTaskList(root) {
   $$('.task', root).forEach(li => {
     const id = li.dataset.id;
     $('.t-check', li).onclick = e => { e.stopPropagation(); Store.put('task', id, { done: e.target.checked }); };
+    const watched = $('.t-watched', li);
+    if (watched) watched.onclick = e => { e.stopPropagation(); rateVideo(id); };
     li.onclick = () => editTask(id);
   });
 }

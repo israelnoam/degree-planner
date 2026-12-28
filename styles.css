@@ -245,6 +245,9 @@ main { max-width: 1400px; margin: 0 auto; padding: 14px 20px 40px; }
 .task.overdue .t-rel { color: var(--red); font-weight: 700; }
 .task-list.compact .task { padding: 8px 10px; gap: 8px; }
 .task-list.compact .t-rel { display: none; }
+.t-watched { flex: none; }
+.rate-row { display: flex; gap: 16px; border: 0; padding: 0; margin: 12px 0; }
+.rate-row label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 
 /* ---------- timetable ---------- */
 .today-strip { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 12px 0; font-size: .9rem; }

@@ -81,6 +81,7 @@ const EN = {
 
   // ---------- tasks ----------
   'משימות ומבחנים': 'Tasks and exams', 'משימה חדשה': 'New task', 'עריכת משימה': 'Edit task', 'כותרת': 'Title', 'סוג': 'Type', 'תאריך': 'Date', 'שעה': 'Time',
+  '🎬 צפיתי': '🎬 Watched', '🎬 צפיתי בסרטון': '🎬 I watched the video', 'כמה הוא עזר לך?': 'How much did it help?', 'הערות (לא חובה)': 'Notes (optional)',
   'בוצע': 'Done', 'השבוע הקרוב': 'Coming week', 'כל הפתוחות': 'All open', 'בוצעו': 'Done', 'הכל': 'All', 'כל הסוגים': 'All types', 'כל הקורסים': 'All courses',
   'משימות באיחור': 'Overdue', 'משימות להיום': 'Due today', 'בהמשך השבוע': 'Later this week', 'בהמשך': 'Later', 'בלי תאריך': 'No date',
   'אין משימות בשבוע הקרוב': 'No tasks this week', 'אין משימות פתוחות': 'No open tasks', 'אין משימות כאן': 'No tasks here', 'המשימה נמחקה': 'Task deleted',
