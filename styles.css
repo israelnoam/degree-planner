@@ -246,6 +246,9 @@ main { max-width: 1400px; margin: 0 auto; padding: 14px 20px 40px; }
 .task-list.compact .task { padding: 8px 10px; gap: 8px; }
 .task-list.compact .t-rel { display: none; }
 .t-watched { flex: none; }
+.video-strip { display: flex; justify-content: space-between; width: 100%; padding: 10px 14px; margin-bottom: 12px; cursor: pointer;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; color: var(--text); font: inherit; }
+.video-strip:hover { border-color: var(--blue); }
 .rate-row { display: flex; gap: 16px; border: 0; padding: 0; margin: 12px 0; }
 .rate-row label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 

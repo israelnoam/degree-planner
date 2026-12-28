@@ -259,7 +259,7 @@ let currentView = 'map';
 function go(view) {
   currentView = view;
   try { localStorage.setItem('pp_view', view); } catch {}
-  $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === (['formula', 'cv'].includes(view) ? 'tools' : view)));
+  $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === (['formula', 'cv', 'acal'].includes(view) ? 'tools' : view)));
   render();
   window.scrollTo(0, 0);
 }
@@ -298,7 +298,7 @@ function render() {
   // DOMContentLoaded draws the screen anyway.
   if (document.readyState === 'loading') return;
   if (renderLooping()) return;
-  const views = { map: renderMap, planner: renderPlanner, performance: renderPerformance, tasks: renderTasks, timetable: renderTimetable, cv: renderCv, tools: renderTools, formula: renderFormula, settings: renderSettings };
+  const views = { map: renderMap, planner: renderPlanner, performance: renderPerformance, tasks: renderTasks, timetable: renderTimetable, cv: renderCv, tools: renderTools, formula: renderFormula, acal: renderAcal, settings: renderSettings };
   try {
     renderStats();
     (views[currentView] || renderMap)($('#view'));
@@ -602,6 +602,12 @@ function taskItem(t) {
 const RATING_RE = /^יוסי: ציון ([1-5])\/5.*$/m;
 const isVideoTask = t => (t.title || '').startsWith('צפייה בסרטון');
 const videoScore = t => +(RATING_RE.exec(t.notes || '')?.[1] || 0);
+const toRate = t => isVideoTask(t) && !videoScore(t);
+// Most videos have no due date, so "coming week" doesn't list them: this line leads to them.
+function videoStrip() {
+  const n = tasks().filter(toRate).length;
+  return n ? `<button type="button" class="video-strip" data-f="video"><span>🎬 סרטונים שמחכים לצפייה ולפידבק</span><b>${n}</b></button>` : '';
+}
 
 function rateVideo(id) {
   const t = Store.get('task', id);
@@ -722,6 +728,7 @@ function renderTasks(root) {
   if (taskFilter === 'open') list = list.filter(t => !t.done);
   if (taskFilter === 'week') { const ids = new Set(tasksWithin(7).map(t => t.id)); list = list.filter(t => ids.has(t.id)); }
   if (taskFilter === 'done') list = list.filter(t => t.done);
+  if (taskFilter === 'video') list = list.filter(toRate);
   if (taskType !== 'all') list = list.filter(t => t.type === taskType);
   if (taskCourse !== 'all') list = list.filter(t => t.course === taskCourse);
   const usedCourses = [...new Set(tasks().map(t => t.course).filter(Boolean))];
@@ -738,11 +745,12 @@ function renderTasks(root) {
       <div class="tasks-main">
       <div class="filters">
         <div class="seg small">
-          ${[['week', 'השבוע הקרוב'], ['open', 'כל הפתוחות'], ['done', 'בוצעו'], ['all', 'הכל']].map(([v, l]) => `<button data-f="${v}" class="${taskFilter === v ? 'on' : ''}">${l}</button>`).join('')}
+          ${[['week', 'השבוע הקרוב'], ['open', 'כל הפתוחות'], ['video', '🎬 סרטונים'], ['done', 'בוצעו'], ['all', 'הכל']].map(([v, l]) => `<button data-f="${v}" class="${taskFilter === v ? 'on' : ''}">${l}</button>`).join('')}
         </div>
         <select id="fType"><option value="all">כל הסוגים</option>${Object.entries(TASK_TYPES).map(([k, v]) => `<option value="${k}" ${taskType === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select>
         <select id="fCourse"><option value="all">כל הקורסים</option>${usedCourses.map(c => `<option value="${esc(c)}" ${taskCourse === c ? 'selected' : ''}>${esc(courseLabel(c))}</option>`).join('')}</select>
       </div>
+      ${taskFilter === 'week' ? videoStrip() : ''}
       ${taskFilter === 'open' || taskFilter === 'week' ? groupedOpenTasks(list, taskFilter === 'week') : list.length ? `<ul class="task-list">${list.map(taskItem).join('')}</ul>` : '<p class="empty">אין משימות כאן.</p>'}
       </div>
       ${tasksChart()}
@@ -1537,7 +1545,7 @@ async function importBackup(e) {
 const bootErrors = [];
 const LS_BOOTING = 'pp_booting';
 const LS_FREEZE_SHOWN = 'pp_freeze_shown';
-const VIEW_NAMES = { map: 'מפת קורסים', planner: 'תכנון תואר', tasks: 'משימות', timetable: 'מערכת שעות', tools: 'כלים', cv: 'קורות חיים', formula: 'נוסחאונים', performance: 'מרכז ביצועים', settings: 'הגדרות' };
+const VIEW_NAMES = { map: 'מפת קורסים', planner: 'תכנון תואר', tasks: 'משימות', timetable: 'מערכת שעות', tools: 'כלים', cv: 'קורות חיים', acal: 'לוח שנה אקדמי', formula: 'נוסחאונים', performance: 'מרכז ביצועים', settings: 'הגדרות' };
 let bootNotice = '';
 function bootStep(name, fn) {
   try { fn(); } catch (err) { console.error(`[boot] ${name}`, err); bootErrors.push(`${name}: ${err?.message || err}`); }
@@ -1586,7 +1594,7 @@ window.addEventListener('DOMContentLoaded', () => {
   }));
   try { currentView = localStorage.getItem('pp_view') || 'map'; } catch {}
   if (typeof welcomeParam !== 'undefined' && welcomeParam) currentView = 'map';
-  if (!$(`#tabs [data-view="${currentView}"]`) && !['performance', 'settings', 'formula', 'cv'].includes(currentView)) currentView = 'map';
+  if (!$(`#tabs [data-view="${currentView}"]`) && !['performance', 'settings', 'formula', 'cv', 'acal'].includes(currentView)) currentView = 'map';
   // Freeze recovery: a mark is set while the app starts and cleared once it has run for a
   // few seconds. If the mark is still there, the last start froze (the page hung), so this
   // time open the course map instead of the screen that froze.

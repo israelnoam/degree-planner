@@ -1,5 +1,5 @@
 // Tools modelled on Semestero ME: course comparator, semester manager (with summer
-// semesters), notifications drawer, rights FAQ, exam calendar, timetable generator and map export.
+// semesters), notifications drawer, rights FAQ, timetable generator and map export.
 // Everything here is added on top of the other views; the header gets 🔔 🤖 ⚙️ buttons.
 
 const DAY_IDX = { 'ראשון': 0, 'שני': 1, 'שלישי': 2, 'רביעי': 3, 'חמישי': 4, 'שישי': 5 };
@@ -200,44 +200,6 @@ async function openComparator(preset) {
     });
     $$('[data-cmpclear]', form).forEach(b => b.onclick = () => pick(+b.dataset.cmpclear, ''));
   });
-}
-
-// ---------- exam calendar ----------
-async function openExamCalendar() {
-  const cur = currentSemesterNumber();
-  const mine = courses().filter(c => c.status === 'active' || (c.sem === cur && !isComplete(c)));
-  const found = [];
-  for (const c of mine) {
-    const crs = await cfCourse(c.code);
-    for (const [k, label] of [['מועד א', 'א׳'], ['מועד ב', 'ב׳']]) {
-      const d = parseCfDate(crs?.general?.[k]);
-      if (d) found.push({ code: c.code, name: c.name, moed: label, date: d });
-    }
-  }
-  // Exam tasks you added by hand count too.
-  for (const t of Store.list('task').filter(t => t.type === 'exam' && t.due && !t.done)) {
-    const d = new Date(t.due.slice(0, 10) + 'T00:00');
-    if (!found.some(f => f.code === t.course && +f.date === +d)) found.push({ code: t.course, name: t.course ? courseLabel(t.course) : t.title, moed: '', date: d, manual: true });
-  }
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const section = (title, list) => {
-    list.sort((a, b) => a.date - b.date);
-    if (!list.length) return `<h3>${title}</h3><p class="muted">אין מועדים.</p>`;
-    return `<h3>${title}</h3><div class="exam-list">${list.map((e, i) => {
-      const gap = i ? daysBetween(list[i - 1].date, e.date) : null;
-      const left = daysBetween(today, e.date);
-      return `${gap !== null ? `<div class="gap ${gap <= 2 ? 'tight' : gap <= 4 ? 'mid' : 'ok'}"><span>${gap === 0 ? 'באותו יום!' : `${gap} ימים`}</span></div>` : ''}
-        <div class="exam-row ${left < 0 ? 'past' : ''}"><b>${fmtDate(e.date)}</b><span>${DAY_NAMES[e.date.getDay()]}</span>
-          <span class="grow">${esc(e.name)}${e.moed ? ` <small class="muted">מועד ${e.moed}</small>` : ''}</span>
-          <small class="muted">${left < 0 ? 'עבר' : left === 0 ? 'היום' : `בעוד ${left} ימים`}</small></div>`;
-    }).join('')}</div>`;
-  };
-  const a = found.filter(f => f.moed === 'א׳' || f.manual), b = found.filter(f => f.moed === 'ב׳');
-  openWide(`
-    <h2>📅 לוח מבחנים ומרווחים</h2>
-    <p class="muted">קורסי הסמסטר שלך (${mine.length}). המספרים בין מבחנים הם ימי למידה: אדום = עד יומיים, כתום = 3–4, ירוק = 5+. מועדים מ-CheeseFork וממשימות מסוג מבחן.</p>
-    ${found.length ? section('מועד א׳', a) + section('מועד ב׳', b) : '<p class="empty">עוד לא פורסמו מועדים לקורסים שלך. אם הקורסים לא מסומנים "בלימוד" – סמן אותם בתוכנית.</p>'}
-    ${closeBtn}`);
 }
 
 // ---------- timetable generator ----------
@@ -606,10 +568,9 @@ function injectViewButtons() {
   }
   const planTb = $('#view .panel > .toolbar');
   if (currentView === 'planner' && planTb && !$('#xSemMgr')) {
-    planTb.insertAdjacentHTML('beforeend', '<div class="row wrap no-print"><button class="btn small tip" id="xSemMgr" type="button" aria-label="סמסטרים">🗓️</button><button class="btn small tip" id="xExams" type="button" aria-label="מבחנים">✍️</button><button class="btn small tip" id="xPrint" type="button" aria-label="הדפסה">🖨️</button><button class="btn small primary tip" id="xAdv" type="button" aria-label="יועץ תואר">🤖</button></div>');
+    planTb.insertAdjacentHTML('beforeend', '<div class="row wrap no-print"><button class="btn small tip" id="xSemMgr" type="button" aria-label="סמסטרים">🗓️</button><button class="btn small tip" id="xPrint" type="button" aria-label="הדפסה">🖨️</button><button class="btn small primary tip" id="xAdv" type="button" aria-label="יועץ תואר">🤖</button></div>');
     $('#xAdv').onclick = () => openAdvisor();
     $('#xSemMgr').onclick = openSemesterManager;
-    $('#xExams').onclick = openExamCalendar;
     $('#xPrint').onclick = printPlan;
   }
   const ttTb = currentView === 'timetable' && $('#view .toolbar');

@@ -328,3 +328,34 @@ dialog.sheet-view[open] { display: flex; flex-direction: column; }
 .job p { margin: 0; font-size: .9rem; line-height: 1.45; }
 .job ul { margin: 4px 0 0; padding-inline-start: 18px; font-size: .85rem; line-height: 1.45; }
 .job > .btn { margin-top: auto; align-self: flex-start; text-decoration: none; }
+
+/* ---------- 🗓️ Academic calendar ---------- */
+.acal-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
+.acal-next > div { display: grid; gap: 2px; padding: 10px 14px; background: var(--panel-2); border-radius: 12px; }
+.acal-next b { font-size: 1.15rem; }
+.acal-nav { display: flex; align-items: center; gap: 10px; margin: 16px 0 10px; }
+.acal-nav h3 { margin: 0; min-width: 130px; text-align: center; }
+.acal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.acal-dow { text-align: center; color: var(--muted); font-size: .8rem; }
+.acal-day { --k: transparent; min-height: 78px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  background: color-mix(in srgb, var(--k) 20%, var(--bg-2)); display: flex; flex-direction: column; gap: 3px; }
+.acal-day > b { font-size: .85rem; }
+.acal-day.today { outline: 2px solid var(--accent); outline-offset: -1px; }
+.acal-ev { font-size: .72rem; line-height: 1.25; }
+.acal-ev.mine { background: var(--red); color: #fff; border-radius: 5px; padding: 1px 5px; font-weight: 700; }
+.acal-day.term, .acal-row.term, .acal-legend .term { --k: var(--green); }
+.acal-day.exam, .acal-row.exam, .acal-legend .exam { --k: var(--orange); }
+.acal-day.off, .acal-row.off, .acal-legend .off { --k: var(--purple); }
+.acal-day.free, .acal-row.free, .acal-legend .free { --k: var(--blue); }
+.acal-row.mine, .acal-legend .mine { --k: var(--red); }
+.acal-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0; font-size: .8rem; color: var(--muted); }
+.acal-legend span::before, .acal-row::before { content: ""; display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--k, var(--line)); margin-inline-end: 6px; }
+.acal-list { display: grid; gap: 4px; margin-bottom: 26px; }
+.acal-row { display: flex; align-items: baseline; gap: 6px; padding: 6px 10px; background: var(--panel-2); border-radius: 8px; }
+.acal-row b { min-width: 100px; }
+.acal-exams { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 24px; }
+@media (max-width: 700px) {
+  .acal-day { min-height: 44px; padding: 3px 4px; }
+  .acal-ev { display: none; }
+  .acal-ev.mine { display: block; font-size: 0; padding: 0; height: 6px; }
+}

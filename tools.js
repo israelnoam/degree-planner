@@ -15,7 +15,6 @@ const TOOL_LINKS = [
   ['sap', 'admin', 'SAP · שירותים לסטודנט', 'אישורים, תדפיס ציונים וכרטיס נבחן', 'https://portalex.technion.ac.il/irj/portal/external', '🧾', '#0a6ed1'],
   ['catalog', 'admin', 'קטלוג הקורסים', 'סילבוס, דרישות קדם ונקודות של כל קורס', 'https://students.technion.ac.il', '🔎', '#64748b'],
   ['ugportal', 'admin', 'לימודי הסמכה', 'רישום לקורסים, נהלים, בקשות וטפסים', 'https://ugportal.technion.ac.il', '📝', '#0f766e'],
-  ['calendar', 'admin', 'לוח שנה אקדמי', 'תחילת סמסטר, חופשות ותקופות בחינות', 'https://calendars.technion.ac.il', '🗓️', '#a855f7'],
   ['faculty', 'admin', 'הפקולטה להנדסת מכונות', 'אתר הפקולטה: מזכירות, תוכניות לימודים והודעות', 'https://meeng.technion.ac.il', '⚙️', '#1e3a8a'],
 
   ['mail', 'campus', 'דואר טכניון', 'תיבת הדואר של הקמפוס (Outlook)', 'https://outlook.office.com/mail', '✉️', '#0078d4'],
@@ -242,6 +241,10 @@ function renderTools(root) {
           <span class="tl-main"><span class="tl-logo" style="--brand:#1d4ed8"><span class="tl-emoji">🌐</span></span>
           <span class="tl-text"><b>ריכוזי נוסחאות</b><small>אתר אחד עם ריכוז הנוסחאות של כל הקורסים.</small></span></span>
         </a>
+        <button type="button" class="tl-card tl-app" data-go="acal" style="--brand:#a855f7">
+          <span class="tl-main"><span class="tl-logo" style="--brand:#a855f7"><span class="tl-emoji">🗓️</span></span>
+          <span class="tl-text"><b>לוח שנה אקדמי</b><small>סמסטרים, חופשות ותקופות בחינות, עם לוח המבחנים שלך.</small></span></span>
+        </button>
         <button type="button" class="tl-card tl-app" data-go="cv" style="--brand:#0f766e">
           <span class="tl-main"><span class="tl-logo" style="--brand:#0f766e"><span class="tl-emoji">📄</span></span>
           <span class="tl-text"><b>מחולל קורות חיים</b><small>פרופיל אחד וגרסה מותאמת לכל משרה, עם AI. ייבוא קו״ח קיים והשכלה מהתואר.</small></span></span>
